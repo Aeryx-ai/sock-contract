@@ -1,6 +1,6 @@
 # Approvals
 
-Pass 1, draft for approval. Contexts: Messaging, Approvals (new, a Pro module per [entitlements](entitlements.md)). Moderation changes for reporting. Changes [domain-model](domain-model.md), [api](api.md) and [events](events.md); unchanged objects are not repeated. Decision record: ADR 63.
+Pass 1, approved. Contexts: Messaging, Approvals (new, a Pro module per [entitlements](entitlements.md)). Moderation changes for reporting. Changes [domain-model](domain-model.md), [api](api.md) and [events](events.md); unchanged objects are not repeated. Decision record: ADR 63.
 
 What changes:
 
@@ -137,7 +137,7 @@ Invariant: the recipients of an outcome message are fixed at its post like any m
 
 #### Host (changed)
 
-New methods, for modules that post into conversations. Both run inside a transaction the module opened on `Host.DB()`, so a module's own rows and the message commit together.
+New methods. `Post` and `Membership` run inside a transaction the module opened on `Host.DB()`, so a module's own rows and the message commit together. `BeginConfirmation` and `Confirm` run on their own, in Identity.
 
 | Method | Meaning |
 |---|---|
@@ -168,9 +168,20 @@ Value object.
 
 Constructor refuses `answer` with a puppet sender and `request` or `closing` with a human one. The module, not the caller, sets `senderId`: `Post` never posts as an account other than the authenticated caller or, for a deadline, the requester itself.
 
+| `BeginConfirmation(ctx, human, subject uuid.UUID) (ConfirmationOptions, error)` | Issues a confirmation challenge for the human and the subject (here an approval id) and returns WebAuthn request options: the challenge, RP ID `joinsock.com`, the human's credential ids, user verification required. Refuses `PASSKEY_REQUIRED` when the human has no passkey |
+| `Confirm(ctx, human, subject uuid.UUID, a Assertion) error` | Spends the challenge, whatever the outcome, and verifies the assertion against one of the human's passkeys with user presence and user verification (`Passkey.VerifyAssertion`). Refuses `PASSKEY_INVALID` as `SignInWithPasskey` does |
+
 #### Member
 
 Value object: `joinedAt` Timestamp, `isHuman` bool, `shieldedFrom(sender)` bool.
+
+### Identity (changed)
+
+#### PasskeyConfirmationChallenge
+
+Value object, owned by `Account`, beside the registration and sign-in challenges of [Google and passkey sign-in](google-and-passkey-sign-in.md). `challenge` (32 random bytes), `subject` (UUID: what the human confirms, an approval id), `expiresAt` (5 minutes after issue). Spent by the one `Confirm` that presents it, whatever the outcome. A challenge for one subject never confirms another, so a signature over one approval cannot approve a second.
+
+User verification is the step-up: Face ID or Touch ID on Apple devices, the platform's equivalent elsewhere. The hub sees only that the authenticator verified the user, which is the claim it needs.
 
 ### Approvals
 
@@ -192,7 +203,7 @@ Entity, aggregate root. One puppet's request in one conversation, from its post 
 Behaviors:
 
 - `Request(requester, conversation, title, body, expiresIn)` (factory, `RequestApproval`): refuses `FEATURE_REQUIRED` unless the requester's owner is entitled (the hub's interceptor, before the module runs), `LIMIT_REACHED` when the requester already has 20 open approvals (a constant, like custom sections' 50, not a limits catalog key), `NO_APPROVER` when no human member would be eligible (every human shielded from the requester, or none), then posts the request message through `Host.Post` in the same transaction, which refuses as `Send` does. `requestedAt` is the message's `sentAt`.
-- `Decide(human, kind, comment)` (`Decide`): refuses `APPROVAL_CLOSED` when the approval has an outcome, `now` is at or past `expiresAt`, or the requester is no longer a member; `NOT_ELIGIBLE` when the human joined after `requestedAt` or is shielded from the requester. Otherwise records an `ApprovalOutcome` of `approved` or `denied` with the human as decider and posts the outcome message from the human, as an `answer`, in the same transaction. The same human repeating the same outcome and comment gets the first outcome message back, rebuilt from its receipt as `Send` rebuilds a retry; any other answer after an outcome is `APPROVAL_CLOSED`.
+- `Decide(human, kind, comment, assertion)` (`Decide`): an approval first needs `Host.Confirm` of the human's passkey assertion for this approval, outside the deciding transaction, so a stolen session alone cannot approve; a denial needs none, as refusing is the safe direction. Then refuses `APPROVAL_CLOSED` when the approval has an outcome, `now` is at or past `expiresAt`, or the requester is no longer a member; `NOT_ELIGIBLE` when the human joined after `requestedAt` or is shielded from the requester. Otherwise records an `ApprovalOutcome` of `approved` or `denied` with the human as decider and posts the outcome message from the human, as an `answer`, in the same transaction. The same human repeating the same outcome and comment gets the first outcome message back, rebuilt from its receipt as `Send` rebuilds a retry; any other answer after an outcome is `APPROVAL_CLOSED`.
 - `Withdraw(requester)` (`WithdrawApproval`): records `withdrawn` and posts the outcome message from the requester, as `closing`. Idempotent once withdrawn; `APPROVAL_CLOSED` for any other outcome.
 - `Expire(now)` (the module's deadline worker): records `expired` once `now` reaches `expiresAt` with no outcome, and posts the outcome message from the requester, as `closing`. When `Host.Post` refuses (the requester left, or is suspended) the outcome is recorded with no message: every human's card expires on its own clock.
 - `State()`: `pending` with no outcome, else the outcome's kind.
@@ -341,20 +352,21 @@ classDiagram
 
 ## API
 
-Proto: `sock.v1` gains `ApprovalRequest`, `ApprovalOutcome`, `ApprovalOutcomeKind`, `Message.body` cases `approval_request = 11` and `approval_outcome = 12`, `FEATURE_APPROVALS = 2`, and error reasons `APPROVAL_CLOSED` (Connect `failed_precondition`), `NOT_ELIGIBLE` (`permission_denied`) and `NO_APPROVER` (`failed_precondition`: no human member could answer). The module's service is `sockpro.approvals.v1.ApprovalService`, path `/sockpro.approvals.v1.ApprovalService/`, built with the hub's auth interceptor. `RequestApproval` is its only configuring procedure.
+Proto: `sock.v1` gains `ApprovalRequest`, `ApprovalOutcome`, `ApprovalOutcomeKind`, `Message.body` cases `approval_request = 11` and `approval_outcome = 12`, `FEATURE_APPROVALS = 2`, and error reasons `APPROVAL_CLOSED` (Connect `failed_precondition`), `NOT_ELIGIBLE` (`permission_denied`), `NO_APPROVER` (`failed_precondition`: no human member could answer) and `PASSKEY_REQUIRED` (`failed_precondition`: the human has no passkey to confirm with). `PASSKEY_INVALID` is the existing reason. The module's service is `sockpro.approvals.v1.ApprovalService`, path `/sockpro.approvals.v1.ApprovalService/`, built with the hub's auth interceptor. `RequestApproval` is its only configuring procedure.
 
 Caller classes are the existing ones. Human: a session. Puppet: a puppet token, including a connector puppet's through `sock-mcpd`. Machine keys, operators and every other class get `CALLER_NOT_ALLOWED`. `TOKEN_INVALID`, `ACCOUNT_SUSPENDED`, `CALLER_NOT_ALLOWED` and, on *terms* RPCs, `TERMS_NOT_ACCEPTED` apply as in [api](api.md) and are not repeated.
 
 | RPC | Caller | Authorization | Request | Response | Errors | Idempotency | Domain behavior |
 |---|---|---|---|---|---|---|---|
 | `RequestApproval` *terms* | Puppet | The puppet's owner is entitled to `approvals` (interceptor, so `FEATURE_REQUIRED` comes before any handler check). The puppet is a member of `conversation_id`. Then in order: `FIELD_INVALID`, `NOT_FOUND`, `NOT_A_MEMBER`, `LIMIT_REACHED`, `NO_APPROVER`, `RATE_LIMITED` | `conversation_id`, `title`, `body`, `expires_in_seconds` (0 means 86400; else 60 to 604800), `idempotency_key` (as `Send`'s, per puppet) | `approval_id`, `expires_at`, `message` (the request `Message`) | `FIELD_INVALID` (malformed id, title, body or window), `FEATURE_REQUIRED`, `NOT_FOUND`, `NOT_A_MEMBER`, `LIMIT_REACHED` ("open approvals": 20 per puppet, a constant; no `sock limits request` hint), `NO_APPROVER`, `RATE_LIMITED` (the puppet send bucket and, in the owner's direct, the owner-direct buckets, as `Send`), `IDEMPOTENCY_MISMATCH` | Keyed by (puppet, `idempotency_key`) for 24h: a retry returns the first approval and message. Empty key: none | `Approval.Request`, posting through `Host.Post`. Emits `MessagePosted` |
-| `Decide` *terms* | Human | The caller is eligible (above). Not a member of the approval's conversation, or no such approval, is `NOT_FOUND`, so a non-member learns nothing. Checked in order: `FIELD_INVALID`, `NOT_FOUND`, `NOT_ELIGIBLE`, `APPROVAL_CLOSED` | `approval_id`, `outcome` (`APPROVED` or `DENIED`), `comment` | `message` (the outcome `Message`) | `FIELD_INVALID` (malformed id, outcome not approved or denied, comment), `NOT_FOUND`, `NOT_ELIGIBLE`, `APPROVAL_CLOSED` | Idempotent for the same human and outcome: returns the first outcome message. A different answer after any outcome is `APPROVAL_CLOSED` | `Approval.Decide`, posting through `Host.Post` as an answer. Emits `MessagePosted` |
+| `StartApprove` | Human | As `Decide`'s eligibility, checked in its order up to `APPROVAL_CLOSED` | `approval_id` | `challenge` (32 bytes), `rp_id`, `allow_credential_ids` (repeated bytes) | `FIELD_INVALID`, `NOT_FOUND`, `NOT_ELIGIBLE`, `APPROVAL_CLOSED`, `PASSKEY_REQUIRED` (no passkey: the app offers to add one) | Each call issues a new challenge | `Host.BeginConfirmation(human, approval id)` |
+| `Decide` *terms* | Human | The caller is eligible (above). Not a member of the approval's conversation, or no such approval, is `NOT_FOUND`, so a non-member learns nothing. An approval also needs a verified passkey assertion over a challenge `StartApprove` issued for this approval and this human. Checked in order: `FIELD_INVALID`, `NOT_FOUND`, `NOT_ELIGIBLE`, `APPROVAL_CLOSED`, then for an approval `PASSKEY_INVALID` | `approval_id`, `outcome` (`APPROVED` or `DENIED`), `comment`, `assertion` (`challenge`, `credential_id`, `client_data_json`, `authenticator_data`, `signature`; required to approve, refused `FIELD_INVALID` on a denial) | `message` (the outcome `Message`) | `FIELD_INVALID` (malformed id, outcome not approved or denied, comment, assertion missing or present wrongly), `NOT_FOUND`, `NOT_ELIGIBLE`, `APPROVAL_CLOSED`, `PASSKEY_INVALID` (any verification failure, unknown, expired or spent challenge, a challenge for another approval or human: one answer) | Idempotent for the same human and outcome: returns the first outcome message. A different answer after any outcome is `APPROVAL_CLOSED` | `Approval.Decide`, posting through `Host.Post` as an answer. Emits `MessagePosted` |
 | `WithdrawApproval` | Puppet | The caller is the requester; any other caller is `NOT_FOUND` | `approval_id` | empty | `FIELD_INVALID`, `NOT_FOUND`, `APPROVAL_CLOSED` (decided or expired) | Idempotent once withdrawn | `Approval.Withdraw`. Emits `MessagePosted` when the requester is still a member |
 | `GetApproval` | Puppet | The caller is the requester; any other caller is `NOT_FOUND` | `approval_id` | `approval_id`, `conversation_id`, `requested_at`, `expires_at`, `state` (`PENDING` or an outcome kind), `decided_at` (unset while pending), `decided_by` (the decider's account id; empty unless approved or denied by a human not since erased) | `FIELD_INVALID`, `NOT_FOUND` | Read | none: a read of `Approval.State()`. Never returns a comment: the hub holds none |
 
 Only new requests need the entitlement. When an owner's Pro lapses, their puppets' open approvals still decide, withdraw and expire.
 
-Coverage: human reaches `Decide`; puppet reaches the other three. No new caller class.
+Coverage: human reaches `StartApprove` and `Decide`; puppet reaches the other three. No new caller class. The CLI's human session can deny but not approve: it has no platform authenticator.
 
 ### Puppet surfaces
 
@@ -364,7 +376,7 @@ Coverage: human reaches `Decide`; puppet reaches the other three. No new caller 
 
 ### Clients (iOS, desktop, web inbox)
 
-- A request renders as a card: requester, title, Markdown body, time left, Approve and Deny, an optional comment field. It shows its outcome once the outcome message with its `approval_id` arrives, or "Expired" once `expires_at` passes on the device with none.
+- A request renders as a card: requester, title, Markdown body, time left, Approve and Deny, an optional comment field. Approve calls `StartApprove`, asks the platform for a passkey assertion (Face ID or Touch ID on Apple devices), then `Decide`. Deny calls `Decide` directly. `PASSKEY_REQUIRED` leads to adding a passkey. It shows its outcome once the outcome message with its `approval_id` arrives, or "Expired" once `expires_at` passes on the device with none.
 - `NOT_ELIGIBLE` explains that the human joined after the request; `APPROVAL_CLOSED` refreshes the card.
 - An outcome message renders as one line under its request: "Approved by Guy · 15:31 · looks fine".
 - Push: unchanged. A request pushes like any message.
@@ -476,6 +488,23 @@ CREATE INDEX request_keys_created_idx ON pro_approvals.request_keys (created_at)
 
 Plus a deferred constraint trigger on `outcomes`, as `identity.check_limit_grant` does for limit grants: an `approved` or `denied` outcome has a decider row and a decision receipt at commit, and no other kind has either.
 
+Identity migration, beside the other passkey challenges:
+
+```sql
+CREATE TABLE identity.passkey_confirmation_challenges (
+    challenge  bytea       PRIMARY KEY CHECK (octet_length(challenge) = 32),
+        -- serves Confirm's spend: DELETE ... WHERE challenge = $1 AND account_id = $2
+        -- AND subject = $3 RETURNING expires_at
+    account_id uuid        NOT NULL REFERENCES identity.humans (account_id) ON DELETE CASCADE,
+    subject    uuid        NOT NULL,
+        -- what is being confirmed, an approval id. No FK: Identity knows no module schema
+    expires_at timestamptz NOT NULL
+        -- 5 minutes after issue
+);
+CREATE INDEX passkey_confirmation_challenges_expires_idx ON identity.passkey_confirmation_challenges (expires_at);
+    -- serves the sweep BeginConfirmation runs before issuing
+```
+
 Module migrations land with this pass: approvals ships before smart notifications, so it brings `Module.migrations`, the runner and a goose version table per module. The tables reference `messaging` directly, against entitlements' note that module rows about a human reference `identity.humans`: an approval belongs to a conversation, and only `messaging` rows cascade when a conversation or participant goes. Only at commit of the inserting transaction; a later erasure deleting the decider is allowed.
 
 `deciders.kind`'s `CHECK (kind IN ...)` is a two-value restriction of the `outcome_kinds` vocabulary, kept as a check so the composite key can carry it. Recorded reason: a second lookup table for a subset of the first is two sources for one vocabulary.
@@ -487,7 +516,8 @@ No column is nullable. Open is the absence of an `outcomes` row; an erased decid
 | Transition | API | Event | DDL |
 |---|---|---|---|
 | Request | `RequestApproval` | `MessagePosted` | `approvals` insert, `request_keys` insert; the window `CHECK`; 20 open counted on `approvals_requester_idx` |
-| Decide | `Decide` | `MessagePosted` | `outcomes` insert (PK: one outcome), `deciders` insert, commit trigger |
+| Confirmation issued | `StartApprove` | none: Identity's own row | `passkey_confirmation_challenges` insert |
+| Decide | `Decide` (approve spends a confirmation challenge) | `MessagePosted` | `outcomes` insert (PK: one outcome), `deciders` insert, commit trigger |
 | Withdraw | `WithdrawApproval` | `MessagePosted` | `outcomes` insert |
 | Expire | none: the worker | `MessagePosted`, or none with the requester gone | `outcomes` insert |
 | Read state | `GetApproval` | none: a read | `outcomes`, `deciders` |
@@ -505,6 +535,8 @@ Invariants not in DDL, with where they live: eligibility (`Decide` through `Host
 - Approve or deny, with an optional comment.
 - The approval is a module with its own aggregate; its request and outcomes are messages posted through a new `Host.Post`.
 - Request and outcome messages are reportable in this pass.
+- Approving needs a passkey assertion with user verification (Face ID), bound to the approval. Denying does not.
+- No client version gate: an app without the new body cases shows an empty message until it updates.
 
 Calls made in drafting, for review:
 
@@ -522,7 +554,6 @@ Calls made in drafting, for review:
 
 ## Open questions
 
-- Old clients: an app without the new `Message.body` cases shows an empty message. Undecided whether `RequestApproval` waits for client releases, or ships behind a minimum client version.
-- Step-up for deciding: whether `Decide` asks for a recent sign-in or a passkey or Face ID check before approving, so a stolen session cannot approve a production deploy. `RECENT_SIGN_IN_REQUIRED` already exists.
+- Approving while the platform's passkeys flag is off: refused `PASSKEY_REQUIRED` as written. Passkeys need to be on before approvals ship.
 - Lock-screen Approve and Deny from the push itself: not in this pass; it needs an APNs category and a decision path from a notification extension.
 - An MCP Apps view in Claude Desktop showing what an agent is waiting on: not in this pass.
