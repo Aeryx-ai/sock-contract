@@ -162,8 +162,8 @@ Value object.
 
 | Case | Sender | Rules |
 |---|---|---|
-| `request` | A puppet | All of `Send`'s, the puppet send bucket and owner-direct buckets included |
-| `answer` | A human | Skips the active-puppet rule, the human send bucket and the owner-direct solicitation: an answer is not an invitation for more posts |
+| `request` | A puppet | All of `Send`'s, the puppet send bucket included |
+| `answer` | A human | Skips the active-puppet rule and the human send bucket |
 | `closing` | A puppet, for its own request | Skips every send bucket: it is bounded by one per approval and posted by a deadline as well as by the puppet |
 
 Constructor refuses `answer` with a puppet sender and `request` or `closing` with a human one. The module, not the caller, sets `senderId`: `Post` never posts as an account other than the authenticated caller or, for a deadline, the requester itself.
@@ -542,8 +542,8 @@ Calls made in drafting, for review:
 
 - Eligibility uses `joinedAt` at or before `requestedAt`, so a human who leaves and rejoins loses it; no member snapshot table.
 - Window 1 minute to 7 days, default 24 hours. 20 open approvals per puppet.
-- Requests count against the puppet's send buckets, owner-direct buckets included. Withdrawal and expiry posts skip every bucket.
-- Decisions skip the active-puppet rule, the human send bucket and owner-direct solicitation.
+- Requests count against the puppet's send bucket. Withdrawal and expiry posts skip every bucket.
+- Decisions skip the active-puppet rule and the human send bucket.
 - A request no human could answer is refused `NO_APPROVER`.
 - Idempotent retries use `Send`'s receipt pattern, hashes and message coordinates, no content.
 - Withdraw exists, so a puppet that moved on does not leave a live card someone might approve.

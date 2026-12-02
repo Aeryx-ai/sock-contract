@@ -440,8 +440,9 @@ export enum ErrorReason {
   PAIRING_DENIED = 80,
 
   /**
-   * failed_precondition: the pairing already has the other answer
-   * (ApprovePairing on a denied pairing, DenyPairing on an approved one).
+   * failed_precondition: the pairing is already answered and this call cannot
+   * change it (ApprovePairing on any answered pairing, DenyPairing on an
+   * approved one).
    *
    * @generated from enum value: ERROR_REASON_PAIRING_ANSWERED = 81;
    */

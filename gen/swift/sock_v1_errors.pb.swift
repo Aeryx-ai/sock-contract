@@ -236,8 +236,9 @@ public nonisolated enum Sock_V1_ErrorReason: SwiftProtobuf.Enum, Swift.CaseItera
   /// pairing is spent.
   case pairingDenied // = 80
 
-  /// failed_precondition: the pairing already has the other answer
-  /// (ApprovePairing on a denied pairing, DenyPairing on an approved one).
+  /// failed_precondition: the pairing is already answered and this call cannot
+  /// change it (ApprovePairing on any answered pairing, DenyPairing on an
+  /// approved one).
   case pairingAnswered // = 81
 
   /// failed_precondition: the caller has no passkey to approve with

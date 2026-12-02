@@ -191,8 +191,9 @@ const (
 	// permission_denied: the owner denied the pairing (FinishPairing). The
 	// pairing is spent.
 	ErrorReason_ERROR_REASON_PAIRING_DENIED ErrorReason = 80
-	// failed_precondition: the pairing already has the other answer
-	// (ApprovePairing on a denied pairing, DenyPairing on an approved one).
+	// failed_precondition: the pairing is already answered and this call cannot
+	// change it (ApprovePairing on any answered pairing, DenyPairing on an
+	// approved one).
 	ErrorReason_ERROR_REASON_PAIRING_ANSWERED ErrorReason = 81
 	// failed_precondition: the caller has no passkey to approve with
 	// (StartApprovePairing). Add one first.
