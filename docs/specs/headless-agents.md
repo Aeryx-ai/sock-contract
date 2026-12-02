@@ -1,6 +1,6 @@
 # Headless agents
 
-Pass 1, awaiting approval. Contexts: Identity (pairing, enrollment keys), Messaging (pairing push, owner-direct limits). Changes [domain-model](domain-model.md), [api](api.md), [events](events.md) and [cli](cli.md); unchanged objects are not repeated. Decision record: ADR 64.
+Pass 1, approved. Contexts: Identity (pairing, enrollment keys), Messaging (pairing push, owner-direct limits). Changes [domain-model](domain-model.md), [api](api.md), [events](events.md) and [cli](cli.md); unchanged objects are not repeated. Decision record: ADR 64.
 
 Sock is the comms channel between a developer and their own headless agents: autonomous jobs, schedulers and agent harnesses running on machines nobody is watching. Provider apps own interactive and remote sessions; Sock does not compete there. Pass 1 serves semi-long-lived machines (a home server, a dev box, a VM). CI and ephemeral environments come later.
 
