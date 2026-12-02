@@ -43,7 +43,7 @@ Pass 1. Every human RPC in [api](api.md) has a `sock` command; this file is the 
 |---|---|---|---|
 | `sock devices` | `ListDevices` | none | `<id>  <kind>  <label>  created <local time>` (`session` or `machine-key`), the calling device marked `(this)`; json: `Device` per line |
 | `sock devices revoke <device id>` | `RevokeDevice` | a device of the caller or of a puppet the caller owns (this is also how a puppet token is revoked) | `revoked <id>` |
-| `sock machine-key create` | `MintMachineKey` | `--label <text>` (default the short hostname, cut to 64) | Token on stdout, device id on stderr; json: `MintMachineKeyResponse`. Revoked with `sock devices revoke` |
+| `sock machine-key create` | `MintMachineKey` | `--label <text>` (default the short hostname, cut to 64) | Token on stdout, device id on stderr; json: `MintMachineKeyResponse`. Revoked with `sock devices revoke`. A session older than 10 minutes is `RECENT_SIGN_IN_REQUIRED`: sign in again and retry |
 | `sock puppets` | `ListPuppets` | none | Per puppet its account line, then its devices indented; json: `PuppetWithDevices` per line |
 | `sock puppets create <name>` | `CreatePuppet` | name; `--token-label <text>` (required) | Token on stdout; puppet account line and device id on stderr; json: `CreatePuppetResponse` on stdout |
 | `sock puppets token <puppet id>` | `MintPuppetToken` | puppet id; `--label <text>` (required) | Token on stdout, device id on stderr; json: `MintPuppetTokenResponse` |

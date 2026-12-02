@@ -198,6 +198,8 @@ Changes to [api](api.md), Caller classes. New:
 
 Human gains `MintEnrollmentKey`, `ListPairings`, `StartApprovePairing`, `ApprovePairing` and `DenyPairing`. A machine key, a puppet and an enrollment key are `CALLER_NOT_ALLOWED` from all five.
 
+`MintMachineKey` now needs a session issued in the last 10 minutes, refusing `RECENT_SIGN_IN_REQUIRED` first, for the reason `MintEnrollmentKey` does: otherwise a stolen older session gets a machine key with no pairing, push or Face ID.
+
 ## API
 
 ### IdentityService (new RPCs)
