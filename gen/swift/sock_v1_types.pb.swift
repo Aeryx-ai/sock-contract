@@ -41,6 +41,10 @@ public nonisolated enum Sock_V1_DeviceKind: SwiftProtobuf.Enum, Swift.CaseIterab
   /// erase, archive and unarchive the puppets it created. Never
   /// evicted by a sign-in.
   case machineKey // = 3
+
+  /// A human's enrollment key: sock_ek_. Reaches only StartPairing; every
+  /// other RPC answers CALLER_NOT_ALLOWED. At most one per human.
+  case enrollmentKey // = 4
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -53,6 +57,7 @@ public nonisolated enum Sock_V1_DeviceKind: SwiftProtobuf.Enum, Swift.CaseIterab
     case 1: self = .session
     case 2: self = .puppetToken
     case 3: self = .machineKey
+    case 4: self = .enrollmentKey
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -63,6 +68,7 @@ public nonisolated enum Sock_V1_DeviceKind: SwiftProtobuf.Enum, Swift.CaseIterab
     case .session: return 1
     case .puppetToken: return 2
     case .machineKey: return 3
+    case .enrollmentKey: return 4
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -73,6 +79,7 @@ public nonisolated enum Sock_V1_DeviceKind: SwiftProtobuf.Enum, Swift.CaseIterab
     .session,
     .puppetToken,
     .machineKey,
+    .enrollmentKey,
   ]
 
 }
@@ -582,7 +589,7 @@ public nonisolated struct Sock_V1_Message: Sendable {
 fileprivate nonisolated let _protobuf_package = "sock.v1"
 
 nonisolated extension Sock_V1_DeviceKind: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0DEVICE_KIND_UNSPECIFIED\0\u{1}DEVICE_KIND_SESSION\0\u{1}DEVICE_KIND_PUPPET_TOKEN\0\u{1}DEVICE_KIND_MACHINE_KEY\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0DEVICE_KIND_UNSPECIFIED\0\u{1}DEVICE_KIND_SESSION\0\u{1}DEVICE_KIND_PUPPET_TOKEN\0\u{1}DEVICE_KIND_MACHINE_KEY\0\u{1}DEVICE_KIND_ENROLLMENT_KEY\0")
 }
 
 nonisolated extension Sock_V1_ConversationKind: SwiftProtobuf._ProtoNameProviding {

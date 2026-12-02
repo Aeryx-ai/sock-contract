@@ -63,7 +63,7 @@ Pass 1. Every human RPC in [api](api.md) has a `sock` command; this file is the 
 | `sock conversations remove <conversation id> <account>` | `RemoveMember` | an own puppet | Conversation line |
 | `sock conversations leave <conversation id>` | `Leave` | (also for puppet tokens) | `left <id>` |
 | `sock send --conversation <id> [text...]` | `Send` | text or stdin (exists). A human must pass `--conversation`: without it `send` calls `NotifyOwner`, which is for puppets | Message line |
-| `sock listen [--exec <cmd>]` | `Subscribe`, `Ack` | (exists) | Message lines |
+| `sock listen [--exec <cmd>]` | `Subscribe`, `Ack` | (exists); `--project <dir>`: as the project puppet, through `sock token` | Message lines |
 | `sock fetch [--no-ack]` | `FetchPending`, `Ack` | (exists) | Message lines |
 | `sock ack <message id>...` | `Ack` | 1 to 500 ids | nothing |
 | `sock activity <conversation id> working\|idle` | `SetActivity` | state; also for puppet tokens, which is how a runner shows its agent working. `working` is held 30 s: call it again every 10 s | `working until <local time>` or `idle` |
@@ -89,6 +89,19 @@ Local only: these commands call no RPC. The service they install runs `sock list
 | `sock agent uninstall` | none | `--project <dir>`, which need not exist: the label comes from the path with its longest existing prefix resolved, and from the path as given when that differs | Stops and removes the project's unit; leaves the runner files, the skill and linger. `removed <label>`, or `no runner service installed for <dir>` |
 | `sock agent status` | none | `--project <dir>` | `<label> loaded` or `not loaded`, the unit and `listen.log` paths; `<label> not installed: run sock agent install` |
 
+## Headless agents
+
+For agents on machines nobody watches ([headless agents](headless-agents.md)). A box holds an enrollment key and one Face ID tap on the owner's phone gives it its own machine key.
+
+| Command | RPC | Args and flags | Output |
+|---|---|---|---|
+| `sock token` | none, or as needed: `StartPairing` and `FinishPairing`; `CreatePuppet`, `MintPuppetToken` (through the project puppet cache) | `--project <dir>` (default the working directory; `CLAUDE_PROJECT_DIR` wins when set, as `--as-puppet`); `--name <name>` (or `SOCK_NAME`) | The project puppet's token alone on stdout. Resolution is `client.ResolvePuppet`, its sources and precedence unchanged, with one step added last: when it finds no machine key, the enrollment key from `SOCK_ENROLL`, else `~/.config/sock/enrollment_key`, pairs the box and the new key is saved as the config file's `machine_key`, with the URL from the same source as the enrollment key (`SOCK_URL` with `SOCK_ENROLL`, the default hub with the file), then resolution runs again. The project: the git repository of `--project` when there is one; else `--name`; else the directory itself, the puppet named `<dir basename> <user>@<host>` (cut to 64), `/` named `root`; the "no project directory" refusal goes. Pairing prints to stderr "waiting for approval on your phone (pairing `<host>`)" and polls until a result or `expires_at`. Nothing applies: "no machine key: set SOCK_ENROLL to your enrollment key (Sock app, Settings, Agents)", exit non-zero. `PAIRING_DENIED`: "pairing denied", exit non-zero. Expiry: "pairing not approved within 10 minutes" |
+| `sock notify [text...]` | as `sock token`, then `NotifyOwner` | text or stdin; `--project` | `sent <message id>` to stderr |
+| `sock ask [text...]` | as `sock token`, then `NotifyOwner`, then `Subscribe` as the puppet | text or stdin; `--project`; `--timeout <duration>` (default 24h) | Blocks until the first message the owner posts into the direct after the ask; prints its text on stdout and acks it. Deliveries posted before the ask, or in other conversations, are left unacked for whoever else reads them. Timeout: exit 2, nothing on stdout. One open ask per project puppet: a second `sock ask` for the same puppet on the box waits on a lock until the first returns. Priority over `listen`: an open ask registers in the puppet's state directory; a `sock listen` for the same puppet hands the owner's next message in the direct to it instead of running `--exec`, and does not ack it |
+| `sock enrollment-key create` | `MintEnrollmentKey` | `--label` (default `enrollment`) | Token on stdout once, device id on stderr; warns on stderr that the previous enrollment key, if any, is revoked |
+
+`~/.config/sock/enrollment_key` holds the key alone and is read only; nothing writes it but the person, so it can live in dotfiles beside a config file the box writes. Mode 0600 is checked, as the config file's is. `sock machine-key create` stays for anyone who prefers it. The resolution lives in `sock-client`'s `ResolvePuppet`, which `sock token`, `sock send --as-puppet` and `sock-mcp` all call, so the directory fallback and pairing reach them too.
+
 ## Not mapped
 
 - `GetRegistrationPolicy`: read by `sock login` before it prompts for an invite; no command of its own.
@@ -107,7 +120,12 @@ Local only: these commands call no RPC. The service they install runs `sock list
 - `ReorderSidebar`: arranges a human's app sidebar; the CLI has no sidebar.
 - `AssignSection`: arranges a human's app sidebar; the CLI has no sidebar.
 - `UnassignSection`: arranges a human's app sidebar; the CLI has no sidebar.
-- `NotifyOwner`: puppet only; reached by `sock send` without `--conversation`, as today.
+- `MintEnrollmentKey`: reached by `sock enrollment-key create` (Headless agents).
+- `StartPairing`, `FinishPairing`: enrollment key and pairing box; reached by `sock token` and the commands built on it, never by a human session.
+- `ListPairings`: the apps' pairing sheet; a CLI has no push to answer.
+- `StartApprovePairing`: the apps' pairing sheet; approving takes the phone's passkey prompt.
+- `ApprovePairing`: the apps' pairing sheet; approving takes the phone's passkey prompt.
+- `DenyPairing`: the apps' pairing sheet, likewise.
 - `OperatorService`: the operator is not a human; it has its own CLI and console.
 - `SignInWithEmail`: the apps' email sign-in; `sock login` signs in through the hub's terminal sign-in instead ([terminal sign-in](terminal-sign-in.md)).
 - `SignInWithApple`: the apps' native Sign in with Apple; the CLI reaches Apple through AuthKit.
@@ -119,4 +137,4 @@ Local only: these commands call no RPC. The service they install runs `sock list
 
 ## Coverage
 
-Human RPCs in [api](api.md), each with a command above: `StartTerminalSignIn`, `FinishTerminalSignIn`, `RegisterWithEmail`, `SignOut`, `GetMe`, `AcceptTerms`, `StartCheckout`, `OpenBillingPortal`, `GetAccounts`, `LookupHandle`, `UpdateDisplayName`, `ChangeHandle`, `ListDevices`, `RevokeDevice`, `MintMachineKey`, `CreatePuppet`, `ListPuppets`, `MintPuppetToken`, `ErasePuppet`, `ExportIdentityData`, `EraseAccount`, `CreateDirect`, `CreateGroup`, `AddMember`, `RemoveMember`, `Leave`, `ListConversations`, `Send`, `Subscribe`, `FetchPending`, `Ack`, `SetActivity`, `ExportMessagingData`, `BlockAccount`, `UnblockAccount`, `ListBlockedAccounts`, `FileReport`. Excluded with a reason: `RegisterPush`, `MarkRead`, `SignInWithEmail`, `SignInWithApple`, `RegisterWithApple`, `AddEmailSignIn`, `SignInOperatorWithApple`, `OpenHistoryTransfer`, `GetHistoryTransferKey`, `ClaimHistoryTransfer`, `UploadHistoryChunk`, `ReceiveHistory`, `CloseHistoryTransfer`.
+Human RPCs in [api](api.md), each with a command above: `StartTerminalSignIn`, `FinishTerminalSignIn`, `RegisterWithEmail`, `SignOut`, `GetMe`, `AcceptTerms`, `StartCheckout`, `OpenBillingPortal`, `GetAccounts`, `LookupHandle`, `UpdateDisplayName`, `ChangeHandle`, `ListDevices`, `RevokeDevice`, `MintMachineKey`, `CreatePuppet`, `ListPuppets`, `MintPuppetToken`, `ErasePuppet`, `ExportIdentityData`, `EraseAccount`, `CreateDirect`, `CreateGroup`, `AddMember`, `RemoveMember`, `Leave`, `ListConversations`, `Send`, `Subscribe`, `FetchPending`, `Ack`, `SetActivity`, `ExportMessagingData`, `BlockAccount`, `UnblockAccount`, `ListBlockedAccounts`, `FileReport`. Headless agents: `MintEnrollmentKey`, `StartPairing`, `FinishPairing` and `NotifyOwner` through `sock token`, `sock notify`, `sock ask` and `sock enrollment-key create`. Excluded with a reason: `RegisterPush`, `MarkRead`, `SignInWithEmail`, `SignInWithApple`, `RegisterWithApple`, `AddEmailSignIn`, `SignInOperatorWithApple`, `OpenHistoryTransfer`, `GetHistoryTransferKey`, `ClaimHistoryTransfer`, `UploadHistoryChunk`, `ReceiveHistory`, `CloseHistoryTransfer`, `ListPairings`, `StartApprovePairing`, `ApprovePairing`, `DenyPairing`.

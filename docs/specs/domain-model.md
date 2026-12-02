@@ -308,7 +308,7 @@ Entity, aggregate root. One credential. Kind follows from the account: a human's
 | `id` | UUID | Server-generated (`gen_random_uuid`, random so ids leak no timing). Embedded in the token |
 | `accountId` | UUID | Owning account. Immutable |
 | `label` | string | 1 to 64 characters. Device model for app sessions, `sock CLI on <hostname>` (or the person's own) for CLI sessions, owner-chosen for puppet tokens ("ci", "laptop"), the host for machine keys |
-| `kind` | `DeviceKind` | `session` (an Apple sign-in session of a human), `puppetToken` (a puppet's token), `machineKey` (a human's key that may only create and erase its own puppets). Fixed at issue; the token prefix follows it |
+| `kind` | `DeviceKind` | `session` (an Apple sign-in session of a human), `puppetToken` (a puppet's token), `machineKey` (a human's key that may only create and erase its own puppets), `enrollmentKey` (a human's key that may only ask to pair a machine). Fixed at issue; the token prefix follows it |
 | `tokenHash` | 32 bytes | SHA-256 of the secret. The secret is never stored |
 | `createdAt` | Timestamp | |
 
@@ -318,20 +318,97 @@ Revocation is not a field. Revoking or signing out deletes the device.
 
 - `Issue(account, label)` (factory): returns the device and its `Token`, once; a human's sign-in at 10 live sessions evicts the oldest `session` device first, never a machine key
 - `IssueMachineKey(human, label)` (factory): a `machineKey` device, at most 10 live per human
+- `IssueEnrollmentKey(human, label)` (factory): an `enrollmentKey` device, prefix `sock_ek_` ([headless agents](headless-agents.md)). In the same transaction, deletes the human's existing enrollment key, which cascades its live pairings. Emits nothing: an enrollment key is not an endpoint. It reaches only `StartPairing`; every other RPC answers `CALLER_NOT_ALLOWED` before any lookup
+- `Issue` of a puppet token by `MintPuppetToken` or `CreatePuppet` from a machine key records the key as the token's minter (`PuppetTokenMinter`)
 - `Verify(secret)`: constant-time compare against `tokenHash`
-- `Revoke()`
+- `Revoke()`: of a machine key, also deletes, in the same transaction, every puppet token device whose minter is this key, then the key (its `PuppetCreator` rows go as before). Tokens a session minted for the same puppets, and connector devices, stay
 
 ### Invariants
 
 - A token is shown exactly once, at issue.
 - A revoked device cannot authenticate: it no longer exists.
 - The token's prefix and the device's `kind` agree; a mismatch never authenticates.
+- A human holds at most one `enrollmentKey` device.
+- No puppet token outlives the machine key that minted it. Tokens minted before the minter was recorded have none and survive their key's revocation.
 
 ### Relationships
 
 | With | Kind | Cardinality |
 |---|---|---|
 | `Account` | references | n to 1 |
+
+## PuppetTokenMinter
+
+Value object, owned by the puppet token `Device` it describes. `machineKeyId` (UUID): the machine key that minted the token. Exists only for tokens a machine key minted.
+
+| With | Kind | Cardinality |
+|---|---|---|
+| `Device` (the token) | has-a | 1 to 0..1 |
+| `Device` (the machine key) | references | n to 1 |
+
+## Pairing
+
+Entity, aggregate root ([headless agents](headless-agents.md)). One box between `Start` and `Finish` or expiry: it holds a pairing token, the human's phone approves with a passkey assertion, the box collects a machine key.
+
+### Fields
+
+| Field | Type | Meaning |
+|---|---|---|
+| `id` | UUID | Made by `Start`, in the pairing token |
+| `humanId` | UUID | The enrollment key's human; the only human who may answer |
+| `enrollmentKeyId` | UUID | The enrollment key device that started it. Revoking the key ends the pairing |
+| `secretHash` | 32 bytes | SHA-256 of the pairing token's secret, shown once |
+| `hostName` | string | Reported, 1 to 64 characters, the label the machine key is issued with |
+| `os` | string | Reported, matches `^[a-z0-9_-]{1,32}$` (Go's `GOOS`) |
+| `seenAddress` | IP address | The hub's view of the client address at `Start`, no port; not chosen by the box |
+| `createdAt`, `expiresAt` | Timestamp | 10 minutes apart |
+| `polledAt` | Timestamp | The last `Finish` (`Start` counts as one); paces polling |
+
+Later facts are their own objects, at most one of the two per pairing: `PairingApproval` (value object, owned: `passkeyId`, the passkey that confirmed, and `approvedAt`) and `PairingDenial` (value object, owned: `deniedAt`).
+
+`PairingConfirmationChallenge` (value object, owned): `challenge` (32 random bytes), `humanId`, `expiresAt` (5 minutes after issue, never after the pairing's). Spent by the one `Approve` that presents it, whether it succeeds or fails.
+
+### Behaviors
+
+- `Start(enrollmentKey, hostName, os, seenAddress)` (factory): a fresh secret; returns the pairing and the pairing token, once. Refused when the human has 3 live pairings, or has started 10 in the last hour. Emits `PairingRequested`
+- `BeginConfirmation(human)`: issues a `PairingConfirmationChallenge` for this human and pairing. Refused unless the pairing is the human's, live and unanswered, and the human has a passkey
+- `Approve(human, challenge, assertion)`: spends the challenge whatever the outcome; the assertion must verify (`Passkey.VerifyAssertion`, user verification required) against one of the human's passkeys for that challenge. Refused unless live and unanswered, and when the human holds 10 live machine keys, so the owner learns it on the phone, not the box
+- `Deny(human)`: refused unless live and unanswered. Needs no passkey
+- `Finish(secret, now)`: the box's collection. The secret must match in constant time before expiry; sooner than 5 seconds after the last poll is `RATE_LIMITED`. Unanswered: pending. Approved: `Device.IssueMachineKey(human, hostName)` and the pairing is deleted in the same transaction; at 10 live machine keys (a race with `Approve`'s check), `LIMIT_REACHED` and the pairing is deleted. Denied: `PAIRING_DENIED` and the pairing is deleted
+
+Every mutation locks the pairing row first and reads its approval and denial after.
+
+### Invariants
+
+- A pairing token is shown once, at `Start`.
+- A pairing is finished at most once: `Finish` deletes it.
+- A pairing holds at most one answer: an approval or a denial, never both.
+- An approval exists only with a verified passkey assertion from the pairing's own human, over a challenge bound to this pairing.
+- Only `Finish` issues the machine key, and only to the holder of the pairing token.
+
+### States
+
+| From | To | Trigger |
+|---|---|---|
+| (none) | pending | `Start` |
+| pending | approved | `Approve` |
+| pending | denied | `Deny` |
+| approved | (deleted) | `Finish`: machine key issued, or `LIMIT_REACHED` |
+| denied | (deleted) | `Finish` |
+| any | (deleted) | expiry (swept on the next `Start`), or the enrollment key revoked |
+
+Anything unlisted is refused by the aggregate.
+
+### Relationships
+
+| With | Kind | Cardinality |
+|---|---|---|
+| `Device` (the enrollment key) | references | n to 1 |
+| `Account` (the human) | references | n to 1 |
+| `PairingApproval` | has-a | 1 to 0..1 |
+| `PairingDenial` | has-a | 1 to 0..1 |
+| `PairingConfirmationChallenge` | has-a | 1 to n, n >= 0 |
+| `Passkey` (from the approval) | references | n to 1 |
 
 ## TerminalSignIn
 
@@ -849,6 +926,8 @@ Entity, aggregate root. A human's device as a delivery target. Puppets have no e
 - `RegisterPush(apnsToken, environment)`: replaces any existing registration; takes the token from any other endpoint holding it (an APNs token addresses one app install)
 - `Unregister()`: on APNs `410 Unregistered`
 
+The push worker sends a second kind of push, a pairing push, to every push-registered endpoint of a pairing's human, on `PairingRequested` ([events](events.md)).
+
 ### Relationships
 
 | With | Kind | Cardinality |
@@ -895,7 +974,7 @@ Entity, aggregate root. Where messages go, and the issuer of their order.
 - Only members post, add or remove. Any member may add; a member may remove only a puppet they own (`RemoveMember`) and removes themselves with `Leave`; the group has no admin in v1.
 - `nextSeq` only increases; seqs are gapless per conversation.
 - A human posts only into a conversation with an active puppet. Membership changes are never refused for it (`Leave` is a safety exit path): a conversation that loses its last active puppet stays, read-only, and becomes writable again when one returns (the owner's Pro is active again, a puppet is unarchived or added).
-- A puppet's post into the direct with its own owner draws the puppet's and the owner's owner-direct buckets, both or neither, or is refused `RATE_LIMITED`. System puppets are exempt. A post the owner solicited, within 15 minutes of the owner's last post into that direct and fewer than 20 posts after it, draws neither.
+- A puppet's post into the direct with its own owner draws the per-puppet send bucket as any puppet post does, and nothing more.
 
 ### Relationships
 
@@ -1238,7 +1317,7 @@ Domain service. Reacts to `ReportFiled`: reads the reporter's and subject's hand
 
 `AppleClient`: `app` (client id = bundle id `ai.aeryx.sock`), `web` (client id = the Services ID; `sock login`). Which Sign in with Apple client issued an identity token, code or grant.
 
-`DeviceKind`: `session`, `puppetToken`, `machineKey`.
+`DeviceKind`: `session`, `puppetToken`, `machineKey`, `enrollmentKey`.
 
 `OAuthClientKind`: `cimd` (known by its client metadata document), `dcr` (dynamically registered).
 
@@ -1262,6 +1341,10 @@ erDiagram
     ACCOUNT ||--o| PUPPET : "is"
     HUMAN ||--o{ PUPPET : owns
     ACCOUNT ||--o{ DEVICE : "proves with"
+    DEVICE ||--o{ PAIRING : "enrollment key starts"
+    PAIRING ||--o| PAIRING_APPROVAL : "approved by"
+    PAIRING ||--o| PAIRING_DENIAL : "denied by"
+    DEVICE ||--o{ PUPPET_TOKEN_MINTER : "machine key minted"
     INVITE
     ACCOUNT ||--o{ TERMS_ACCEPTANCE : "agreed to"
     ACCOUNT ||--o| SUSPENSION : "barred by"

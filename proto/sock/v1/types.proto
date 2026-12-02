@@ -88,6 +88,9 @@ enum DeviceKind {
   // erase, archive and unarchive the puppets it created. Never
   // evicted by a sign-in.
   DEVICE_KIND_MACHINE_KEY = 3;
+  // A human's enrollment key: sock_ek_. Reaches only StartPairing; every
+  // other RPC answers CALLER_NOT_ALLOWED. At most one per human.
+  DEVICE_KIND_ENROLLMENT_KEY = 4;
 }
 
 enum ConversationKind {

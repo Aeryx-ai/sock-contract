@@ -227,6 +227,22 @@ public nonisolated enum Sock_V1_ErrorReason: SwiftProtobuf.Enum, Swift.CaseItera
   /// granted value, DeclineLimitRequest on an approved one. Repeating the
   /// same decision succeeds.
   case limitRequestDecided // = 78
+
+  /// unauthenticated: the pairing is unknown, expired, already spent, or the
+  /// secret is wrong (FinishPairing). Run sock token again.
+  case pairingInvalid // = 79
+
+  /// permission_denied: the owner denied the pairing (FinishPairing). The
+  /// pairing is spent.
+  case pairingDenied // = 80
+
+  /// failed_precondition: the pairing already has the other answer
+  /// (ApprovePairing on a denied pairing, DenyPairing on an approved one).
+  case pairingAnswered // = 81
+
+  /// failed_precondition: the caller has no passkey to approve with
+  /// (StartApprovePairing). Add one first.
+  case passkeyRequired // = 82
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -280,6 +296,10 @@ public nonisolated enum Sock_V1_ErrorReason: SwiftProtobuf.Enum, Swift.CaseItera
     case 76: self = .limitRequestTooSoon
     case 77: self = .puppetArchived
     case 78: self = .limitRequestDecided
+    case 79: self = .pairingInvalid
+    case 80: self = .pairingDenied
+    case 81: self = .pairingAnswered
+    case 82: self = .passkeyRequired
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -331,6 +351,10 @@ public nonisolated enum Sock_V1_ErrorReason: SwiftProtobuf.Enum, Swift.CaseItera
     case .limitRequestTooSoon: return 76
     case .puppetArchived: return 77
     case .limitRequestDecided: return 78
+    case .pairingInvalid: return 79
+    case .pairingDenied: return 80
+    case .pairingAnswered: return 81
+    case .passkeyRequired: return 82
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -382,6 +406,10 @@ public nonisolated enum Sock_V1_ErrorReason: SwiftProtobuf.Enum, Swift.CaseItera
     .limitRequestTooSoon,
     .puppetArchived,
     .limitRequestDecided,
+    .pairingInvalid,
+    .pairingDenied,
+    .pairingAnswered,
+    .passkeyRequired,
   ]
 
 }
@@ -406,7 +434,7 @@ public nonisolated struct Sock_V1_ErrorInfo: Sendable {
 fileprivate nonisolated let _protobuf_package = "sock.v1"
 
 nonisolated extension Sock_V1_ErrorReason: SwiftProtobuf._ProtoNameProviding {
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0ERROR_REASON_UNSPECIFIED\0\u{1}ERROR_REASON_TOKEN_INVALID\0\u{1}ERROR_REASON_APPLE_TOKEN_INVALID\0\u{1}ERROR_REASON_EMAIL_CODE_INVALID\0\u{2}\u{7}ERROR_REASON_CALLER_NOT_ALLOWED\0\u{1}ERROR_REASON_NOT_A_MEMBER\0\u{1}ERROR_REASON_NOT_OWNER\0\u{1}ERROR_REASON_ACCOUNT_SUSPENDED\0\u{1}ERROR_REASON_HUMAN_CHECK_FAILED\0\u{1}ERROR_REASON_EMAIL_NOT_VERIFIED\0\u{2}\u{5}ERROR_REASON_FIELD_INVALID\0\u{2}\u{a}ERROR_REASON_NOT_REGISTERED\0\u{1}ERROR_REASON_NOT_FOUND\0\u{2}\u{9}ERROR_REASON_HANDLE_TAKEN\0\u{1}ERROR_REASON_ALREADY_REGISTERED\0\u{1}ERROR_REASON_PUPPET_NAME_TAKEN\0\u{2}\u{8}ERROR_REASON_INVITE_INVALID\0\u{1}ERROR_REASON_GROUP_FULL\0\u{1}ERROR_REASON_OWNER_NOT_MEMBER\0\u{1}ERROR_REASON_DIRECT_IMMUTABLE\0\u{1}ERROR_REASON_PEER_NOT_ALLOWED\0\u{1}ERROR_REASON_IDEMPOTENCY_MISMATCH\0\u{1}ERROR_REASON_TERMS_NOT_ACCEPTED\0\u{1}ERROR_REASON_REPORT_ALREADY_RESOLVED\0\u{1}ERROR_REASON_SUBSCRIPTION_REQUIRED\0\u{1}ERROR_REASON_SYSTEM_PUPPET\0\u{1}ERROR_REASON_RATE_LIMITED\0\u{1}ERROR_REASON_LIMIT_REACHED\0\u{1}ERROR_REASON_ALREADY_ISSUED\0\u{1}ERROR_REASON_EMAIL_ALREADY_ADDED\0\u{1}ERROR_REASON_NO_ACTIVE_PUPPET\0\u{1}ERROR_REASON_ALREADY_SUBSCRIBED\0\u{1}ERROR_REASON_NO_SUBSCRIPTION\0\u{1}ERROR_REASON_REGISTRATION_TICKET_INVALID\0\u{1}ERROR_REASON_PASSKEY_INVALID\0\u{1}ERROR_REASON_PASSWORD_INVALID\0\u{1}ERROR_REASON_TERMINAL_SIGN_IN_INVALID\0\u{1}ERROR_REASON_LAST_SIGN_IN_IDENTITY\0\u{1}ERROR_REASON_RECENT_SIGN_IN_REQUIRED\0\u{1}ERROR_REASON_SECTION_NAME_TAKEN\0\u{1}ERROR_REASON_FEATURE_REQUIRED\0\u{1}ERROR_REASON_LIMIT_REQUEST_PENDING\0\u{1}ERROR_REASON_LIMIT_REQUEST_TOO_SOON\0\u{1}ERROR_REASON_PUPPET_ARCHIVED\0\u{1}ERROR_REASON_LIMIT_REQUEST_DECIDED\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0ERROR_REASON_UNSPECIFIED\0\u{1}ERROR_REASON_TOKEN_INVALID\0\u{1}ERROR_REASON_APPLE_TOKEN_INVALID\0\u{1}ERROR_REASON_EMAIL_CODE_INVALID\0\u{2}\u{7}ERROR_REASON_CALLER_NOT_ALLOWED\0\u{1}ERROR_REASON_NOT_A_MEMBER\0\u{1}ERROR_REASON_NOT_OWNER\0\u{1}ERROR_REASON_ACCOUNT_SUSPENDED\0\u{1}ERROR_REASON_HUMAN_CHECK_FAILED\0\u{1}ERROR_REASON_EMAIL_NOT_VERIFIED\0\u{2}\u{5}ERROR_REASON_FIELD_INVALID\0\u{2}\u{a}ERROR_REASON_NOT_REGISTERED\0\u{1}ERROR_REASON_NOT_FOUND\0\u{2}\u{9}ERROR_REASON_HANDLE_TAKEN\0\u{1}ERROR_REASON_ALREADY_REGISTERED\0\u{1}ERROR_REASON_PUPPET_NAME_TAKEN\0\u{2}\u{8}ERROR_REASON_INVITE_INVALID\0\u{1}ERROR_REASON_GROUP_FULL\0\u{1}ERROR_REASON_OWNER_NOT_MEMBER\0\u{1}ERROR_REASON_DIRECT_IMMUTABLE\0\u{1}ERROR_REASON_PEER_NOT_ALLOWED\0\u{1}ERROR_REASON_IDEMPOTENCY_MISMATCH\0\u{1}ERROR_REASON_TERMS_NOT_ACCEPTED\0\u{1}ERROR_REASON_REPORT_ALREADY_RESOLVED\0\u{1}ERROR_REASON_SUBSCRIPTION_REQUIRED\0\u{1}ERROR_REASON_SYSTEM_PUPPET\0\u{1}ERROR_REASON_RATE_LIMITED\0\u{1}ERROR_REASON_LIMIT_REACHED\0\u{1}ERROR_REASON_ALREADY_ISSUED\0\u{1}ERROR_REASON_EMAIL_ALREADY_ADDED\0\u{1}ERROR_REASON_NO_ACTIVE_PUPPET\0\u{1}ERROR_REASON_ALREADY_SUBSCRIBED\0\u{1}ERROR_REASON_NO_SUBSCRIPTION\0\u{1}ERROR_REASON_REGISTRATION_TICKET_INVALID\0\u{1}ERROR_REASON_PASSKEY_INVALID\0\u{1}ERROR_REASON_PASSWORD_INVALID\0\u{1}ERROR_REASON_TERMINAL_SIGN_IN_INVALID\0\u{1}ERROR_REASON_LAST_SIGN_IN_IDENTITY\0\u{1}ERROR_REASON_RECENT_SIGN_IN_REQUIRED\0\u{1}ERROR_REASON_SECTION_NAME_TAKEN\0\u{1}ERROR_REASON_FEATURE_REQUIRED\0\u{1}ERROR_REASON_LIMIT_REQUEST_PENDING\0\u{1}ERROR_REASON_LIMIT_REQUEST_TOO_SOON\0\u{1}ERROR_REASON_PUPPET_ARCHIVED\0\u{1}ERROR_REASON_LIMIT_REQUEST_DECIDED\0\u{1}ERROR_REASON_PAIRING_INVALID\0\u{1}ERROR_REASON_PAIRING_DENIED\0\u{1}ERROR_REASON_PAIRING_ANSWERED\0\u{1}ERROR_REASON_PASSKEY_REQUIRED\0")
 }
 
 nonisolated extension Sock_V1_ErrorInfo: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {

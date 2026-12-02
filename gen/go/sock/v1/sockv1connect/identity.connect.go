@@ -121,6 +121,27 @@ const (
 	// IdentityServiceMintMachineKeyProcedure is the fully-qualified name of the IdentityService's
 	// MintMachineKey RPC.
 	IdentityServiceMintMachineKeyProcedure = "/sock.v1.IdentityService/MintMachineKey"
+	// IdentityServiceMintEnrollmentKeyProcedure is the fully-qualified name of the IdentityService's
+	// MintEnrollmentKey RPC.
+	IdentityServiceMintEnrollmentKeyProcedure = "/sock.v1.IdentityService/MintEnrollmentKey"
+	// IdentityServiceStartPairingProcedure is the fully-qualified name of the IdentityService's
+	// StartPairing RPC.
+	IdentityServiceStartPairingProcedure = "/sock.v1.IdentityService/StartPairing"
+	// IdentityServiceFinishPairingProcedure is the fully-qualified name of the IdentityService's
+	// FinishPairing RPC.
+	IdentityServiceFinishPairingProcedure = "/sock.v1.IdentityService/FinishPairing"
+	// IdentityServiceListPairingsProcedure is the fully-qualified name of the IdentityService's
+	// ListPairings RPC.
+	IdentityServiceListPairingsProcedure = "/sock.v1.IdentityService/ListPairings"
+	// IdentityServiceStartApprovePairingProcedure is the fully-qualified name of the IdentityService's
+	// StartApprovePairing RPC.
+	IdentityServiceStartApprovePairingProcedure = "/sock.v1.IdentityService/StartApprovePairing"
+	// IdentityServiceApprovePairingProcedure is the fully-qualified name of the IdentityService's
+	// ApprovePairing RPC.
+	IdentityServiceApprovePairingProcedure = "/sock.v1.IdentityService/ApprovePairing"
+	// IdentityServiceDenyPairingProcedure is the fully-qualified name of the IdentityService's
+	// DenyPairing RPC.
+	IdentityServiceDenyPairingProcedure = "/sock.v1.IdentityService/DenyPairing"
 	// IdentityServiceCreatePuppetProcedure is the fully-qualified name of the IdentityService's
 	// CreatePuppet RPC.
 	IdentityServiceCreatePuppetProcedure = "/sock.v1.IdentityService/CreatePuppet"
@@ -213,6 +234,19 @@ type IdentityServiceClient interface {
 	ListDevices(context.Context, *connect.Request[v1.ListDevicesRequest]) (*connect.Response[v1.ListDevicesResponse], error)
 	RevokeDevice(context.Context, *connect.Request[v1.RevokeDeviceRequest]) (*connect.Response[v1.RevokeDeviceResponse], error)
 	MintMachineKey(context.Context, *connect.Request[v1.MintMachineKeyRequest]) (*connect.Response[v1.MintMachineKeyResponse], error)
+	// Headless agents: a box with an enrollment key asks the human's phone to
+	// pair it and collects its own machine key (docs/specs/headless-agents.md).
+	// MintEnrollmentKey needs a session issued in the last 10 minutes.
+	MintEnrollmentKey(context.Context, *connect.Request[v1.MintEnrollmentKeyRequest]) (*connect.Response[v1.MintEnrollmentKeyResponse], error)
+	// Enrollment key only.
+	StartPairing(context.Context, *connect.Request[v1.StartPairingRequest]) (*connect.Response[v1.StartPairingResponse], error)
+	// Anonymous: the pairing token is the credential.
+	FinishPairing(context.Context, *connect.Request[v1.FinishPairingRequest]) (*connect.Response[v1.FinishPairingResponse], error)
+	// Human sessions only.
+	ListPairings(context.Context, *connect.Request[v1.ListPairingsRequest]) (*connect.Response[v1.ListPairingsResponse], error)
+	StartApprovePairing(context.Context, *connect.Request[v1.StartApprovePairingRequest]) (*connect.Response[v1.StartApprovePairingResponse], error)
+	ApprovePairing(context.Context, *connect.Request[v1.ApprovePairingRequest]) (*connect.Response[v1.ApprovePairingResponse], error)
+	DenyPairing(context.Context, *connect.Request[v1.DenyPairingRequest]) (*connect.Response[v1.DenyPairingResponse], error)
 	CreatePuppet(context.Context, *connect.Request[v1.CreatePuppetRequest]) (*connect.Response[v1.CreatePuppetResponse], error)
 	ListPuppets(context.Context, *connect.Request[v1.ListPuppetsRequest]) (*connect.Response[v1.ListPuppetsResponse], error)
 	MintPuppetToken(context.Context, *connect.Request[v1.MintPuppetTokenRequest]) (*connect.Response[v1.MintPuppetTokenResponse], error)
@@ -426,6 +460,48 @@ func NewIdentityServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(identityServiceMethods.ByName("MintMachineKey")),
 			connect.WithClientOptions(opts...),
 		),
+		mintEnrollmentKey: connect.NewClient[v1.MintEnrollmentKeyRequest, v1.MintEnrollmentKeyResponse](
+			httpClient,
+			baseURL+IdentityServiceMintEnrollmentKeyProcedure,
+			connect.WithSchema(identityServiceMethods.ByName("MintEnrollmentKey")),
+			connect.WithClientOptions(opts...),
+		),
+		startPairing: connect.NewClient[v1.StartPairingRequest, v1.StartPairingResponse](
+			httpClient,
+			baseURL+IdentityServiceStartPairingProcedure,
+			connect.WithSchema(identityServiceMethods.ByName("StartPairing")),
+			connect.WithClientOptions(opts...),
+		),
+		finishPairing: connect.NewClient[v1.FinishPairingRequest, v1.FinishPairingResponse](
+			httpClient,
+			baseURL+IdentityServiceFinishPairingProcedure,
+			connect.WithSchema(identityServiceMethods.ByName("FinishPairing")),
+			connect.WithClientOptions(opts...),
+		),
+		listPairings: connect.NewClient[v1.ListPairingsRequest, v1.ListPairingsResponse](
+			httpClient,
+			baseURL+IdentityServiceListPairingsProcedure,
+			connect.WithSchema(identityServiceMethods.ByName("ListPairings")),
+			connect.WithClientOptions(opts...),
+		),
+		startApprovePairing: connect.NewClient[v1.StartApprovePairingRequest, v1.StartApprovePairingResponse](
+			httpClient,
+			baseURL+IdentityServiceStartApprovePairingProcedure,
+			connect.WithSchema(identityServiceMethods.ByName("StartApprovePairing")),
+			connect.WithClientOptions(opts...),
+		),
+		approvePairing: connect.NewClient[v1.ApprovePairingRequest, v1.ApprovePairingResponse](
+			httpClient,
+			baseURL+IdentityServiceApprovePairingProcedure,
+			connect.WithSchema(identityServiceMethods.ByName("ApprovePairing")),
+			connect.WithClientOptions(opts...),
+		),
+		denyPairing: connect.NewClient[v1.DenyPairingRequest, v1.DenyPairingResponse](
+			httpClient,
+			baseURL+IdentityServiceDenyPairingProcedure,
+			connect.WithSchema(identityServiceMethods.ByName("DenyPairing")),
+			connect.WithClientOptions(opts...),
+		),
 		createPuppet: connect.NewClient[v1.CreatePuppetRequest, v1.CreatePuppetResponse](
 			httpClient,
 			baseURL+IdentityServiceCreatePuppetProcedure,
@@ -545,6 +621,13 @@ type identityServiceClient struct {
 	listDevices               *connect.Client[v1.ListDevicesRequest, v1.ListDevicesResponse]
 	revokeDevice              *connect.Client[v1.RevokeDeviceRequest, v1.RevokeDeviceResponse]
 	mintMachineKey            *connect.Client[v1.MintMachineKeyRequest, v1.MintMachineKeyResponse]
+	mintEnrollmentKey         *connect.Client[v1.MintEnrollmentKeyRequest, v1.MintEnrollmentKeyResponse]
+	startPairing              *connect.Client[v1.StartPairingRequest, v1.StartPairingResponse]
+	finishPairing             *connect.Client[v1.FinishPairingRequest, v1.FinishPairingResponse]
+	listPairings              *connect.Client[v1.ListPairingsRequest, v1.ListPairingsResponse]
+	startApprovePairing       *connect.Client[v1.StartApprovePairingRequest, v1.StartApprovePairingResponse]
+	approvePairing            *connect.Client[v1.ApprovePairingRequest, v1.ApprovePairingResponse]
+	denyPairing               *connect.Client[v1.DenyPairingRequest, v1.DenyPairingResponse]
 	createPuppet              *connect.Client[v1.CreatePuppetRequest, v1.CreatePuppetResponse]
 	listPuppets               *connect.Client[v1.ListPuppetsRequest, v1.ListPuppetsResponse]
 	mintPuppetToken           *connect.Client[v1.MintPuppetTokenRequest, v1.MintPuppetTokenResponse]
@@ -711,6 +794,41 @@ func (c *identityServiceClient) MintMachineKey(ctx context.Context, req *connect
 	return c.mintMachineKey.CallUnary(ctx, req)
 }
 
+// MintEnrollmentKey calls sock.v1.IdentityService.MintEnrollmentKey.
+func (c *identityServiceClient) MintEnrollmentKey(ctx context.Context, req *connect.Request[v1.MintEnrollmentKeyRequest]) (*connect.Response[v1.MintEnrollmentKeyResponse], error) {
+	return c.mintEnrollmentKey.CallUnary(ctx, req)
+}
+
+// StartPairing calls sock.v1.IdentityService.StartPairing.
+func (c *identityServiceClient) StartPairing(ctx context.Context, req *connect.Request[v1.StartPairingRequest]) (*connect.Response[v1.StartPairingResponse], error) {
+	return c.startPairing.CallUnary(ctx, req)
+}
+
+// FinishPairing calls sock.v1.IdentityService.FinishPairing.
+func (c *identityServiceClient) FinishPairing(ctx context.Context, req *connect.Request[v1.FinishPairingRequest]) (*connect.Response[v1.FinishPairingResponse], error) {
+	return c.finishPairing.CallUnary(ctx, req)
+}
+
+// ListPairings calls sock.v1.IdentityService.ListPairings.
+func (c *identityServiceClient) ListPairings(ctx context.Context, req *connect.Request[v1.ListPairingsRequest]) (*connect.Response[v1.ListPairingsResponse], error) {
+	return c.listPairings.CallUnary(ctx, req)
+}
+
+// StartApprovePairing calls sock.v1.IdentityService.StartApprovePairing.
+func (c *identityServiceClient) StartApprovePairing(ctx context.Context, req *connect.Request[v1.StartApprovePairingRequest]) (*connect.Response[v1.StartApprovePairingResponse], error) {
+	return c.startApprovePairing.CallUnary(ctx, req)
+}
+
+// ApprovePairing calls sock.v1.IdentityService.ApprovePairing.
+func (c *identityServiceClient) ApprovePairing(ctx context.Context, req *connect.Request[v1.ApprovePairingRequest]) (*connect.Response[v1.ApprovePairingResponse], error) {
+	return c.approvePairing.CallUnary(ctx, req)
+}
+
+// DenyPairing calls sock.v1.IdentityService.DenyPairing.
+func (c *identityServiceClient) DenyPairing(ctx context.Context, req *connect.Request[v1.DenyPairingRequest]) (*connect.Response[v1.DenyPairingResponse], error) {
+	return c.denyPairing.CallUnary(ctx, req)
+}
+
 // CreatePuppet calls sock.v1.IdentityService.CreatePuppet.
 func (c *identityServiceClient) CreatePuppet(ctx context.Context, req *connect.Request[v1.CreatePuppetRequest]) (*connect.Response[v1.CreatePuppetResponse], error) {
 	return c.createPuppet.CallUnary(ctx, req)
@@ -829,6 +947,19 @@ type IdentityServiceHandler interface {
 	ListDevices(context.Context, *connect.Request[v1.ListDevicesRequest]) (*connect.Response[v1.ListDevicesResponse], error)
 	RevokeDevice(context.Context, *connect.Request[v1.RevokeDeviceRequest]) (*connect.Response[v1.RevokeDeviceResponse], error)
 	MintMachineKey(context.Context, *connect.Request[v1.MintMachineKeyRequest]) (*connect.Response[v1.MintMachineKeyResponse], error)
+	// Headless agents: a box with an enrollment key asks the human's phone to
+	// pair it and collects its own machine key (docs/specs/headless-agents.md).
+	// MintEnrollmentKey needs a session issued in the last 10 minutes.
+	MintEnrollmentKey(context.Context, *connect.Request[v1.MintEnrollmentKeyRequest]) (*connect.Response[v1.MintEnrollmentKeyResponse], error)
+	// Enrollment key only.
+	StartPairing(context.Context, *connect.Request[v1.StartPairingRequest]) (*connect.Response[v1.StartPairingResponse], error)
+	// Anonymous: the pairing token is the credential.
+	FinishPairing(context.Context, *connect.Request[v1.FinishPairingRequest]) (*connect.Response[v1.FinishPairingResponse], error)
+	// Human sessions only.
+	ListPairings(context.Context, *connect.Request[v1.ListPairingsRequest]) (*connect.Response[v1.ListPairingsResponse], error)
+	StartApprovePairing(context.Context, *connect.Request[v1.StartApprovePairingRequest]) (*connect.Response[v1.StartApprovePairingResponse], error)
+	ApprovePairing(context.Context, *connect.Request[v1.ApprovePairingRequest]) (*connect.Response[v1.ApprovePairingResponse], error)
+	DenyPairing(context.Context, *connect.Request[v1.DenyPairingRequest]) (*connect.Response[v1.DenyPairingResponse], error)
 	CreatePuppet(context.Context, *connect.Request[v1.CreatePuppetRequest]) (*connect.Response[v1.CreatePuppetResponse], error)
 	ListPuppets(context.Context, *connect.Request[v1.ListPuppetsRequest]) (*connect.Response[v1.ListPuppetsResponse], error)
 	MintPuppetToken(context.Context, *connect.Request[v1.MintPuppetTokenRequest]) (*connect.Response[v1.MintPuppetTokenResponse], error)
@@ -1038,6 +1169,48 @@ func NewIdentityServiceHandler(svc IdentityServiceHandler, opts ...connect.Handl
 		connect.WithSchema(identityServiceMethods.ByName("MintMachineKey")),
 		connect.WithHandlerOptions(opts...),
 	)
+	identityServiceMintEnrollmentKeyHandler := connect.NewUnaryHandler(
+		IdentityServiceMintEnrollmentKeyProcedure,
+		svc.MintEnrollmentKey,
+		connect.WithSchema(identityServiceMethods.ByName("MintEnrollmentKey")),
+		connect.WithHandlerOptions(opts...),
+	)
+	identityServiceStartPairingHandler := connect.NewUnaryHandler(
+		IdentityServiceStartPairingProcedure,
+		svc.StartPairing,
+		connect.WithSchema(identityServiceMethods.ByName("StartPairing")),
+		connect.WithHandlerOptions(opts...),
+	)
+	identityServiceFinishPairingHandler := connect.NewUnaryHandler(
+		IdentityServiceFinishPairingProcedure,
+		svc.FinishPairing,
+		connect.WithSchema(identityServiceMethods.ByName("FinishPairing")),
+		connect.WithHandlerOptions(opts...),
+	)
+	identityServiceListPairingsHandler := connect.NewUnaryHandler(
+		IdentityServiceListPairingsProcedure,
+		svc.ListPairings,
+		connect.WithSchema(identityServiceMethods.ByName("ListPairings")),
+		connect.WithHandlerOptions(opts...),
+	)
+	identityServiceStartApprovePairingHandler := connect.NewUnaryHandler(
+		IdentityServiceStartApprovePairingProcedure,
+		svc.StartApprovePairing,
+		connect.WithSchema(identityServiceMethods.ByName("StartApprovePairing")),
+		connect.WithHandlerOptions(opts...),
+	)
+	identityServiceApprovePairingHandler := connect.NewUnaryHandler(
+		IdentityServiceApprovePairingProcedure,
+		svc.ApprovePairing,
+		connect.WithSchema(identityServiceMethods.ByName("ApprovePairing")),
+		connect.WithHandlerOptions(opts...),
+	)
+	identityServiceDenyPairingHandler := connect.NewUnaryHandler(
+		IdentityServiceDenyPairingProcedure,
+		svc.DenyPairing,
+		connect.WithSchema(identityServiceMethods.ByName("DenyPairing")),
+		connect.WithHandlerOptions(opts...),
+	)
 	identityServiceCreatePuppetHandler := connect.NewUnaryHandler(
 		IdentityServiceCreatePuppetProcedure,
 		svc.CreatePuppet,
@@ -1184,6 +1357,20 @@ func NewIdentityServiceHandler(svc IdentityServiceHandler, opts ...connect.Handl
 			identityServiceRevokeDeviceHandler.ServeHTTP(w, r)
 		case IdentityServiceMintMachineKeyProcedure:
 			identityServiceMintMachineKeyHandler.ServeHTTP(w, r)
+		case IdentityServiceMintEnrollmentKeyProcedure:
+			identityServiceMintEnrollmentKeyHandler.ServeHTTP(w, r)
+		case IdentityServiceStartPairingProcedure:
+			identityServiceStartPairingHandler.ServeHTTP(w, r)
+		case IdentityServiceFinishPairingProcedure:
+			identityServiceFinishPairingHandler.ServeHTTP(w, r)
+		case IdentityServiceListPairingsProcedure:
+			identityServiceListPairingsHandler.ServeHTTP(w, r)
+		case IdentityServiceStartApprovePairingProcedure:
+			identityServiceStartApprovePairingHandler.ServeHTTP(w, r)
+		case IdentityServiceApprovePairingProcedure:
+			identityServiceApprovePairingHandler.ServeHTTP(w, r)
+		case IdentityServiceDenyPairingProcedure:
+			identityServiceDenyPairingHandler.ServeHTTP(w, r)
 		case IdentityServiceCreatePuppetProcedure:
 			identityServiceCreatePuppetHandler.ServeHTTP(w, r)
 		case IdentityServiceListPuppetsProcedure:
@@ -1339,6 +1526,34 @@ func (UnimplementedIdentityServiceHandler) RevokeDevice(context.Context, *connec
 
 func (UnimplementedIdentityServiceHandler) MintMachineKey(context.Context, *connect.Request[v1.MintMachineKeyRequest]) (*connect.Response[v1.MintMachineKeyResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sock.v1.IdentityService.MintMachineKey is not implemented"))
+}
+
+func (UnimplementedIdentityServiceHandler) MintEnrollmentKey(context.Context, *connect.Request[v1.MintEnrollmentKeyRequest]) (*connect.Response[v1.MintEnrollmentKeyResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sock.v1.IdentityService.MintEnrollmentKey is not implemented"))
+}
+
+func (UnimplementedIdentityServiceHandler) StartPairing(context.Context, *connect.Request[v1.StartPairingRequest]) (*connect.Response[v1.StartPairingResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sock.v1.IdentityService.StartPairing is not implemented"))
+}
+
+func (UnimplementedIdentityServiceHandler) FinishPairing(context.Context, *connect.Request[v1.FinishPairingRequest]) (*connect.Response[v1.FinishPairingResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sock.v1.IdentityService.FinishPairing is not implemented"))
+}
+
+func (UnimplementedIdentityServiceHandler) ListPairings(context.Context, *connect.Request[v1.ListPairingsRequest]) (*connect.Response[v1.ListPairingsResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sock.v1.IdentityService.ListPairings is not implemented"))
+}
+
+func (UnimplementedIdentityServiceHandler) StartApprovePairing(context.Context, *connect.Request[v1.StartApprovePairingRequest]) (*connect.Response[v1.StartApprovePairingResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sock.v1.IdentityService.StartApprovePairing is not implemented"))
+}
+
+func (UnimplementedIdentityServiceHandler) ApprovePairing(context.Context, *connect.Request[v1.ApprovePairingRequest]) (*connect.Response[v1.ApprovePairingResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sock.v1.IdentityService.ApprovePairing is not implemented"))
+}
+
+func (UnimplementedIdentityServiceHandler) DenyPairing(context.Context, *connect.Request[v1.DenyPairingRequest]) (*connect.Response[v1.DenyPairingResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sock.v1.IdentityService.DenyPairing is not implemented"))
 }
 
 func (UnimplementedIdentityServiceHandler) CreatePuppet(context.Context, *connect.Request[v1.CreatePuppetRequest]) (*connect.Response[v1.CreatePuppetResponse], error) {

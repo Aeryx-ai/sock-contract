@@ -60,6 +60,20 @@ service IdentityService {
   rpc RevokeDevice(RevokeDeviceRequest) returns (RevokeDeviceResponse) {}
   rpc MintMachineKey(MintMachineKeyRequest) returns (MintMachineKeyResponse) {}
 
+  // Headless agents: a box with an enrollment key asks the human's phone to
+  // pair it and collects its own machine key (docs/specs/headless-agents.md).
+  // MintEnrollmentKey needs a session issued in the last 10 minutes.
+  rpc MintEnrollmentKey(MintEnrollmentKeyRequest) returns (MintEnrollmentKeyResponse) {}
+  // Enrollment key only.
+  rpc StartPairing(StartPairingRequest) returns (StartPairingResponse) {}
+  // Anonymous: the pairing token is the credential.
+  rpc FinishPairing(FinishPairingRequest) returns (FinishPairingResponse) {}
+  // Human sessions only.
+  rpc ListPairings(ListPairingsRequest) returns (ListPairingsResponse) {}
+  rpc StartApprovePairing(StartApprovePairingRequest) returns (StartApprovePairingResponse) {}
+  rpc ApprovePairing(ApprovePairingRequest) returns (ApprovePairingResponse) {}
+  rpc DenyPairing(DenyPairingRequest) returns (DenyPairingResponse) {}
+
   rpc CreatePuppet(CreatePuppetRequest) returns (CreatePuppetResponse) {}
   rpc ListPuppets(ListPuppetsRequest) returns (ListPuppetsResponse) {}
   rpc MintPuppetToken(MintPuppetTokenRequest) returns (MintPuppetTokenResponse) {}
@@ -664,6 +678,105 @@ message MintMachineKeyResponse {
   // sock_mk_<device id>_<secret>. Returned once; the server keeps only a hash.
   string token = 2;
 }
+
+message MintEnrollmentKeyRequest {
+  // Label for the key, 1 to 64 characters.
+  string label = 1;
+}
+message MintEnrollmentKeyResponse {
+  // sock_ek_<device id>_<secret>. Returned once; the server keeps only a
+  // hash. Replaces the human's previous enrollment key and ends its pairings.
+  string token = 1;
+  // kind DEVICE_KIND_ENROLLMENT_KEY.
+  Device device = 2;
+}
+
+message StartPairingRequest {
+  // As the box reports them; shown to the owner as reported. host_name is 1
+  // to 64 characters and becomes the machine key's label; os matches
+  // ^[a-z0-9_-]{1,32}$ (Go's GOOS).
+  string host_name = 1;
+  string os = 2;
+}
+message StartPairingResponse {
+  // sock_pr_<pairing id>_<secret>: the box's claim on this pairing. Returned
+  // once; the server keeps only a hash.
+  string pairing_token = 1;
+  // When the pairing lapses unanswered: 10 minutes after it started.
+  google.protobuf.Timestamp expires_at = 2;
+  // How long the box waits between FinishPairing calls: 5 seconds.
+  google.protobuf.Duration poll_interval = 3;
+}
+
+message FinishPairingRequest {
+  // StartPairingResponse.pairing_token.
+  string pairing_token = 1;
+}
+message FinishPairingResponse {
+  oneof result {
+    // The owner approved: the box's own machine key. The pairing is spent.
+    MachineKeyIssued machine_key = 1;
+    // Not answered yet; call again after retry_after.
+    PairingPending pending = 2;
+  }
+}
+message MachineKeyIssued {
+  // sock_mk_<device id>_<secret>. Returned once; the server keeps only a hash.
+  string token = 1;
+  // kind DEVICE_KIND_MACHINE_KEY, labelled with the reported host name.
+  Device device = 2;
+}
+message PairingPending {
+  google.protobuf.Duration retry_after = 1;
+}
+
+message ListPairingsRequest {}
+message ListPairingsResponse {
+  // The caller's live, unanswered pairings, newest first.
+  repeated Pairing pairings = 1;
+}
+
+// One box asking to be paired, as the owner sees it.
+message Pairing {
+  string id = 1;
+  // Reported by the box.
+  string host_name = 2;
+  string os = 3;
+  // The client address the hub saw on StartPairing. Not chosen by the box.
+  string seen_address = 4;
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp expires_at = 6;
+}
+
+message StartApprovePairingRequest {
+  string pairing_id = 1;
+}
+message StartApprovePairingResponse {
+  // 32 bytes, single use, 5 minutes and never past the pairing's expiry.
+  bytes challenge = 1;
+  // joinsock.com.
+  string rp_id = 2;
+  // The caller's registered credential ids.
+  repeated bytes allow_credential_ids = 3;
+}
+
+message ApprovePairingRequest {
+  string pairing_id = 1;
+  // The challenge from StartApprovePairing.
+  bytes challenge = 2;
+  // As the platform returns them; the hub parses and never re-encodes. User
+  // verification must be set.
+  bytes credential_id = 3;
+  bytes client_data_json = 4;
+  bytes authenticator_data = 5;
+  bytes signature = 6;
+}
+message ApprovePairingResponse {}
+
+message DenyPairingRequest {
+  string pairing_id = 1;
+}
+message DenyPairingResponse {}
 
 message CreatePuppetRequest {
   string name = 1;

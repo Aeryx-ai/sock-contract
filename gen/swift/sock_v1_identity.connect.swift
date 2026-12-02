@@ -119,6 +119,33 @@ public protocol Sock_V1_IdentityServiceClientInterface: Sendable {
     @available(iOS 13, *)
     func `mintMachineKey`(request: Sock_V1_MintMachineKeyRequest, headers: Connect.Headers) async -> ResponseMessage<Sock_V1_MintMachineKeyResponse>
 
+    /// Headless agents: a box with an enrollment key asks the human's phone to
+    /// pair it and collects its own machine key (docs/specs/headless-agents.md).
+    /// MintEnrollmentKey needs a session issued in the last 10 minutes.
+    @available(iOS 13, *)
+    func `mintEnrollmentKey`(request: Sock_V1_MintEnrollmentKeyRequest, headers: Connect.Headers) async -> ResponseMessage<Sock_V1_MintEnrollmentKeyResponse>
+
+    /// Enrollment key only.
+    @available(iOS 13, *)
+    func `startPairing`(request: Sock_V1_StartPairingRequest, headers: Connect.Headers) async -> ResponseMessage<Sock_V1_StartPairingResponse>
+
+    /// Anonymous: the pairing token is the credential.
+    @available(iOS 13, *)
+    func `finishPairing`(request: Sock_V1_FinishPairingRequest, headers: Connect.Headers) async -> ResponseMessage<Sock_V1_FinishPairingResponse>
+
+    /// Human sessions only.
+    @available(iOS 13, *)
+    func `listPairings`(request: Sock_V1_ListPairingsRequest, headers: Connect.Headers) async -> ResponseMessage<Sock_V1_ListPairingsResponse>
+
+    @available(iOS 13, *)
+    func `startApprovePairing`(request: Sock_V1_StartApprovePairingRequest, headers: Connect.Headers) async -> ResponseMessage<Sock_V1_StartApprovePairingResponse>
+
+    @available(iOS 13, *)
+    func `approvePairing`(request: Sock_V1_ApprovePairingRequest, headers: Connect.Headers) async -> ResponseMessage<Sock_V1_ApprovePairingResponse>
+
+    @available(iOS 13, *)
+    func `denyPairing`(request: Sock_V1_DenyPairingRequest, headers: Connect.Headers) async -> ResponseMessage<Sock_V1_DenyPairingResponse>
+
     @available(iOS 13, *)
     func `createPuppet`(request: Sock_V1_CreatePuppetRequest, headers: Connect.Headers) async -> ResponseMessage<Sock_V1_CreatePuppetResponse>
 
@@ -327,6 +354,41 @@ public final class Sock_V1_IdentityServiceClient: Sock_V1_IdentityServiceClientI
     }
 
     @available(iOS 13, *)
+    public func `mintEnrollmentKey`(request: Sock_V1_MintEnrollmentKeyRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Sock_V1_MintEnrollmentKeyResponse> {
+        return await self.client.unary(path: "/sock.v1.IdentityService/MintEnrollmentKey", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
+    public func `startPairing`(request: Sock_V1_StartPairingRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Sock_V1_StartPairingResponse> {
+        return await self.client.unary(path: "/sock.v1.IdentityService/StartPairing", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
+    public func `finishPairing`(request: Sock_V1_FinishPairingRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Sock_V1_FinishPairingResponse> {
+        return await self.client.unary(path: "/sock.v1.IdentityService/FinishPairing", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
+    public func `listPairings`(request: Sock_V1_ListPairingsRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Sock_V1_ListPairingsResponse> {
+        return await self.client.unary(path: "/sock.v1.IdentityService/ListPairings", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
+    public func `startApprovePairing`(request: Sock_V1_StartApprovePairingRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Sock_V1_StartApprovePairingResponse> {
+        return await self.client.unary(path: "/sock.v1.IdentityService/StartApprovePairing", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
+    public func `approvePairing`(request: Sock_V1_ApprovePairingRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Sock_V1_ApprovePairingResponse> {
+        return await self.client.unary(path: "/sock.v1.IdentityService/ApprovePairing", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
+    public func `denyPairing`(request: Sock_V1_DenyPairingRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Sock_V1_DenyPairingResponse> {
+        return await self.client.unary(path: "/sock.v1.IdentityService/DenyPairing", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
     public func `createPuppet`(request: Sock_V1_CreatePuppetRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Sock_V1_CreatePuppetResponse> {
         return await self.client.unary(path: "/sock.v1.IdentityService/CreatePuppet", idempotencyLevel: .unknown, request: request, headers: headers)
     }
@@ -428,6 +490,13 @@ public final class Sock_V1_IdentityServiceClient: Sock_V1_IdentityServiceClientI
             public static let listDevices = Connect.MethodSpec(name: "ListDevices", service: "sock.v1.IdentityService", type: .unary)
             public static let revokeDevice = Connect.MethodSpec(name: "RevokeDevice", service: "sock.v1.IdentityService", type: .unary)
             public static let mintMachineKey = Connect.MethodSpec(name: "MintMachineKey", service: "sock.v1.IdentityService", type: .unary)
+            public static let mintEnrollmentKey = Connect.MethodSpec(name: "MintEnrollmentKey", service: "sock.v1.IdentityService", type: .unary)
+            public static let startPairing = Connect.MethodSpec(name: "StartPairing", service: "sock.v1.IdentityService", type: .unary)
+            public static let finishPairing = Connect.MethodSpec(name: "FinishPairing", service: "sock.v1.IdentityService", type: .unary)
+            public static let listPairings = Connect.MethodSpec(name: "ListPairings", service: "sock.v1.IdentityService", type: .unary)
+            public static let startApprovePairing = Connect.MethodSpec(name: "StartApprovePairing", service: "sock.v1.IdentityService", type: .unary)
+            public static let approvePairing = Connect.MethodSpec(name: "ApprovePairing", service: "sock.v1.IdentityService", type: .unary)
+            public static let denyPairing = Connect.MethodSpec(name: "DenyPairing", service: "sock.v1.IdentityService", type: .unary)
             public static let createPuppet = Connect.MethodSpec(name: "CreatePuppet", service: "sock.v1.IdentityService", type: .unary)
             public static let listPuppets = Connect.MethodSpec(name: "ListPuppets", service: "sock.v1.IdentityService", type: .unary)
             public static let mintPuppetToken = Connect.MethodSpec(name: "MintPuppetToken", service: "sock.v1.IdentityService", type: .unary)

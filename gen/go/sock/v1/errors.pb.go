@@ -185,6 +185,18 @@ const (
 	// granted value, DeclineLimitRequest on an approved one. Repeating the
 	// same decision succeeds.
 	ErrorReason_ERROR_REASON_LIMIT_REQUEST_DECIDED ErrorReason = 78
+	// unauthenticated: the pairing is unknown, expired, already spent, or the
+	// secret is wrong (FinishPairing). Run sock token again.
+	ErrorReason_ERROR_REASON_PAIRING_INVALID ErrorReason = 79
+	// permission_denied: the owner denied the pairing (FinishPairing). The
+	// pairing is spent.
+	ErrorReason_ERROR_REASON_PAIRING_DENIED ErrorReason = 80
+	// failed_precondition: the pairing already has the other answer
+	// (ApprovePairing on a denied pairing, DenyPairing on an approved one).
+	ErrorReason_ERROR_REASON_PAIRING_ANSWERED ErrorReason = 81
+	// failed_precondition: the caller has no passkey to approve with
+	// (StartApprovePairing). Add one first.
+	ErrorReason_ERROR_REASON_PASSKEY_REQUIRED ErrorReason = 82
 )
 
 // Enum value maps for ErrorReason.
@@ -235,6 +247,10 @@ var (
 		76: "ERROR_REASON_LIMIT_REQUEST_TOO_SOON",
 		77: "ERROR_REASON_PUPPET_ARCHIVED",
 		78: "ERROR_REASON_LIMIT_REQUEST_DECIDED",
+		79: "ERROR_REASON_PAIRING_INVALID",
+		80: "ERROR_REASON_PAIRING_DENIED",
+		81: "ERROR_REASON_PAIRING_ANSWERED",
+		82: "ERROR_REASON_PASSKEY_REQUIRED",
 	}
 	ErrorReason_value = map[string]int32{
 		"ERROR_REASON_UNSPECIFIED":                 0,
@@ -282,6 +298,10 @@ var (
 		"ERROR_REASON_LIMIT_REQUEST_TOO_SOON":      76,
 		"ERROR_REASON_PUPPET_ARCHIVED":             77,
 		"ERROR_REASON_LIMIT_REQUEST_DECIDED":       78,
+		"ERROR_REASON_PAIRING_INVALID":             79,
+		"ERROR_REASON_PAIRING_DENIED":              80,
+		"ERROR_REASON_PAIRING_ANSWERED":            81,
+		"ERROR_REASON_PASSKEY_REQUIRED":            82,
 	}
 )
 
@@ -365,7 +385,7 @@ const file_sock_v1_errors_proto_rawDesc = "" +
 	"\n" +
 	"\x14sock/v1/errors.proto\x12\asock.v1\"9\n" +
 	"\tErrorInfo\x12,\n" +
-	"\x06reason\x18\x01 \x01(\x0e2\x14.sock.v1.ErrorReasonR\x06reason*\xd1\f\n" +
+	"\x06reason\x18\x01 \x01(\x0e2\x14.sock.v1.ErrorReasonR\x06reason*\xda\r\n" +
 	"\vErrorReason\x12\x1c\n" +
 	"\x18ERROR_REASON_UNSPECIFIED\x10\x00\x12\x1e\n" +
 	"\x1aERROR_REASON_TOKEN_INVALID\x10\x01\x12$\n" +
@@ -412,7 +432,11 @@ const file_sock_v1_errors_proto_rawDesc = "" +
 	"\"ERROR_REASON_LIMIT_REQUEST_PENDING\x10K\x12'\n" +
 	"#ERROR_REASON_LIMIT_REQUEST_TOO_SOON\x10L\x12 \n" +
 	"\x1cERROR_REASON_PUPPET_ARCHIVED\x10M\x12&\n" +
-	"\"ERROR_REASON_LIMIT_REQUEST_DECIDED\x10NB\x90\x01\n" +
+	"\"ERROR_REASON_LIMIT_REQUEST_DECIDED\x10N\x12 \n" +
+	"\x1cERROR_REASON_PAIRING_INVALID\x10O\x12\x1f\n" +
+	"\x1bERROR_REASON_PAIRING_DENIED\x10P\x12!\n" +
+	"\x1dERROR_REASON_PAIRING_ANSWERED\x10Q\x12!\n" +
+	"\x1dERROR_REASON_PASSKEY_REQUIRED\x10RB\x90\x01\n" +
 	"\vcom.sock.v1B\vErrorsProtoP\x01Z7github.com/aeryx-ai/sock-contract/gen/go/sock/v1;sockv1\xa2\x02\x03SXX\xaa\x02\aSock.V1\xca\x02\aSock\\V1\xe2\x02\x13Sock\\V1\\GPBMetadata\xea\x02\bSock::V1b\x06proto3"
 
 var (

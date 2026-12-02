@@ -187,4 +187,17 @@ enum ErrorReason {
   // granted value, DeclineLimitRequest on an approved one. Repeating the
   // same decision succeeds.
   ERROR_REASON_LIMIT_REQUEST_DECIDED = 78;
+
+  // unauthenticated: the pairing is unknown, expired, already spent, or the
+  // secret is wrong (FinishPairing). Run sock token again.
+  ERROR_REASON_PAIRING_INVALID = 79;
+  // permission_denied: the owner denied the pairing (FinishPairing). The
+  // pairing is spent.
+  ERROR_REASON_PAIRING_DENIED = 80;
+  // failed_precondition: the pairing already has the other answer
+  // (ApprovePairing on a denied pairing, DenyPairing on an approved one).
+  ERROR_REASON_PAIRING_ANSWERED = 81;
+  // failed_precondition: the caller has no passkey to approve with
+  // (StartApprovePairing). Add one first.
+  ERROR_REASON_PASSKEY_REQUIRED = 82;
 }

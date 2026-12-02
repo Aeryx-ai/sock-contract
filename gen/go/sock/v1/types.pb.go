@@ -36,6 +36,9 @@ const (
 	// erase, archive and unarchive the puppets it created. Never
 	// evicted by a sign-in.
 	DeviceKind_DEVICE_KIND_MACHINE_KEY DeviceKind = 3
+	// A human's enrollment key: sock_ek_. Reaches only StartPairing; every
+	// other RPC answers CALLER_NOT_ALLOWED. At most one per human.
+	DeviceKind_DEVICE_KIND_ENROLLMENT_KEY DeviceKind = 4
 )
 
 // Enum value maps for DeviceKind.
@@ -45,12 +48,14 @@ var (
 		1: "DEVICE_KIND_SESSION",
 		2: "DEVICE_KIND_PUPPET_TOKEN",
 		3: "DEVICE_KIND_MACHINE_KEY",
+		4: "DEVICE_KIND_ENROLLMENT_KEY",
 	}
 	DeviceKind_value = map[string]int32{
-		"DEVICE_KIND_UNSPECIFIED":  0,
-		"DEVICE_KIND_SESSION":      1,
-		"DEVICE_KIND_PUPPET_TOKEN": 2,
-		"DEVICE_KIND_MACHINE_KEY":  3,
+		"DEVICE_KIND_UNSPECIFIED":    0,
+		"DEVICE_KIND_SESSION":        1,
+		"DEVICE_KIND_PUPPET_TOKEN":   2,
+		"DEVICE_KIND_MACHINE_KEY":    3,
+		"DEVICE_KIND_ENROLLMENT_KEY": 4,
 	}
 )
 
@@ -1241,13 +1246,14 @@ const file_sock_v1_types_proto_rawDesc = "" +
 	"\x04text\x18\n" +
 	" \x01(\tH\x00R\x04text\x12!\n" +
 	"\fevidence_tag\x18\x06 \x01(\fR\vevidenceTagB\x06\n" +
-	"\x04body*}\n" +
+	"\x04body*\x9d\x01\n" +
 	"\n" +
 	"DeviceKind\x12\x1b\n" +
 	"\x17DEVICE_KIND_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13DEVICE_KIND_SESSION\x10\x01\x12\x1c\n" +
 	"\x18DEVICE_KIND_PUPPET_TOKEN\x10\x02\x12\x1b\n" +
-	"\x17DEVICE_KIND_MACHINE_KEY\x10\x03*p\n" +
+	"\x17DEVICE_KIND_MACHINE_KEY\x10\x03\x12\x1e\n" +
+	"\x1aDEVICE_KIND_ENROLLMENT_KEY\x10\x04*p\n" +
 	"\x10ConversationKind\x12!\n" +
 	"\x1dCONVERSATION_KIND_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18CONVERSATION_KIND_DIRECT\x10\x01\x12\x1b\n" +
