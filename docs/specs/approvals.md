@@ -1,6 +1,6 @@
 # Approvals
 
-Pass 1, approved. Contexts: Messaging, Approvals (new, a Pro module per [entitlements](entitlements.md)). Moderation changes for reporting. Changes [domain-model](domain-model.md), [api](api.md) and [events](events.md); unchanged objects are not repeated. Decision record: ADR 63.
+Shelved: not built; headless agents (ADR 64) cover asking the owner with `ask`. Pass 1, approved. Contexts: Messaging, Approvals (new, a Pro module per [entitlements](entitlements.md)). Moderation changes for reporting. Changes [domain-model](domain-model.md), [api](api.md) and [events](events.md); unchanged objects are not repeated. Decision record: ADR 63.
 
 What changes:
 
