@@ -198,7 +198,7 @@ Changes to [api](api.md), Caller classes. New:
 
 Human gains `MintEnrollmentKey`, `ListPairings`, `StartApprovePairing`, `ApprovePairing` and `DenyPairing`. A machine key, a puppet and an enrollment key are `CALLER_NOT_ALLOWED` from all five.
 
-`MintMachineKey` now needs a session issued in the last 10 minutes, refusing `RECENT_SIGN_IN_REQUIRED` first, for the reason `MintEnrollmentKey` does: otherwise a stolen older session gets a machine key with no pairing, push or Face ID.
+`MintMachineKey` now needs a session signed in in the last 10 minutes, refusing `RECENT_SIGN_IN_REQUIRED` first, for the reason `MintEnrollmentKey` does: otherwise a stolen older session gets a machine key with no pairing, push or Face ID.
 
 ## API
 
@@ -206,7 +206,7 @@ Human gains `MintEnrollmentKey`, `ListPairings`, `StartApprovePairing`, `Approve
 
 | RPC | Caller | Authz | Request | Response | Errors | Idempotency | Domain behavior |
 |---|---|---|---|---|---|---|---|
-| `MintEnrollmentKey` *terms* | Human | Self, from a session issued in the last 10 minutes: an enrollment key can put machine keys on boxes, so a stolen older session must not make one | `label` 1 to 64 characters | `token` (`sock_ek_…`, once), `device` (`Device`) | `RECENT_SIGN_IN_REQUIRED` (checked first), `FIELD_INVALID` | Not idempotent: each call replaces the human's key | `Device.IssueEnrollmentKey`; emits none |
+| `MintEnrollmentKey` *terms* | Human | Self, from a session signed in in the last 10 minutes (issued, or confirmed with `ConfirmSignIn`): an enrollment key can put machine keys on boxes, so a stolen older session must not make one | `label` 1 to 64 characters | `token` (`sock_ek_…`, once), `device` (`Device`) | `RECENT_SIGN_IN_REQUIRED` (checked first), `FIELD_INVALID` | Not idempotent: each call replaces the human's key | `Device.IssueEnrollmentKey`; emits none |
 | `StartPairing` | Enrollment key | The key's human is not suspended and has current terms; passkeys on. Under 3 live pairings and 10 started in the last hour, both per human, counted under the human's limits lock | `host_name` 1 to 64 characters, `os` matching `^[a-z0-9_-]{1,32}$` | `pairing_token` (`sock_pr_…`, once), `expires_at`, `poll_interval` (5 seconds) | `FIELD_INVALID`, `LIMIT_REACHED` (3 live), `RATE_LIMITED` (10 an hour; `Retry-After`), `TERMS_NOT_ACCEPTED`, `unavailable` (passkeys off) | Not idempotent: each call opens a pairing and pushes | `Pairing.Start`; deletes expired pairings first. Emits `PairingRequested` |
 | `FinishPairing` | Pairing box (anonymous) | `pairing_token` parses and names a live pairing whose hash matches in constant time; a token naming none draws the anonymous sign-in bucket and is `PAIRING_INVALID`; a call sooner than `poll_interval` after the last is `RATE_LIMITED` with `Retry-After` and changes nothing | `pairing_token` | Exactly one of `machine_key` (`token` `sock_mk_…` once, `device` `Device`) or `pending` (`retry_after`) | `PAIRING_INVALID` (unknown, expired, spent, wrong secret), `PAIRING_DENIED` (spent), `LIMIT_REACHED` (10 machine keys; spent), `RATE_LIMITED`, `ACCOUNT_SUSPENDED`, `unavailable` | Safe to repeat while pending; a result spends the pairing and a repeat is `PAIRING_INVALID` | `Pairing.Finish`, then `Device.IssueMachineKey` in the same transaction; emits none (a machine key is not an endpoint) |
 | `ListPairings` | Human | Own pairings only | empty | repeated `Pairing` (`id`, `host_name`, `os`, `seen_address`, `created_at`, `expires_at`), live and unanswered, newest first | none beyond the common | Read | read of the human's pending pairings |
@@ -260,7 +260,7 @@ curl -s https://api.joinsock.com/sock.v1.MessagingService/NotifyOwner \
 
 ## Apps
 
-- Settings gains Agents: "Make enrollment key" (`MintEnrollmentKey`, after a fresh sign-in when the session is older than 10 minutes), the key shown once with a copy button and the line "Put this in your dotfiles as SOCK_ENROLL. It can only ask this phone to pair a machine." A human without a passkey is sent to add one first.
+- Settings gains Agents: "Make enrollment key" (`MintEnrollmentKey`, by confirming the session with a passkey when it is older than 10 minutes, [sign-in confirmation](sign-in-confirmation.md)), the key shown once with a copy button and the line "Put this in your dotfiles as SOCK_ENROLL. It can only ask this phone to pair a machine." A human without a passkey is sent to add one first.
 - A pairing push opens a sheet: "Pair a machine?", the host name and OS as reported ("the machine says"), the seen address, how long ago, and "Only approve a machine you just set up." Approve runs `StartApprovePairing`, the platform passkey prompt (Face ID) and `ApprovePairing`; Deny runs `DenyPairing`. The sheet shows `ListPairings` on open too, so a pairing whose push was missed is still answerable.
 - Devices lists machine keys and the enrollment key with revoke.
 

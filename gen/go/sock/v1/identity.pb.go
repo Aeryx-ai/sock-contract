@@ -5612,6 +5612,220 @@ func (*DenyPairingResponse) Descriptor() ([]byte, []int) {
 	return file_sock_v1_identity_proto_rawDescGZIP(), []int{94}
 }
 
+type StartConfirmSignInRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StartConfirmSignInRequest) Reset() {
+	*x = StartConfirmSignInRequest{}
+	mi := &file_sock_v1_identity_proto_msgTypes[95]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StartConfirmSignInRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StartConfirmSignInRequest) ProtoMessage() {}
+
+func (x *StartConfirmSignInRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_sock_v1_identity_proto_msgTypes[95]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StartConfirmSignInRequest.ProtoReflect.Descriptor instead.
+func (*StartConfirmSignInRequest) Descriptor() ([]byte, []int) {
+	return file_sock_v1_identity_proto_rawDescGZIP(), []int{95}
+}
+
+type StartConfirmSignInResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 32 bytes, single use, 5 minutes, bound to the calling session.
+	Challenge []byte `protobuf:"bytes,1,opt,name=challenge,proto3" json:"challenge,omitempty"`
+	// joinsock.com.
+	RpId string `protobuf:"bytes,2,opt,name=rp_id,json=rpId,proto3" json:"rp_id,omitempty"`
+	// The caller's registered credential ids.
+	AllowCredentialIds [][]byte `protobuf:"bytes,3,rep,name=allow_credential_ids,json=allowCredentialIds,proto3" json:"allow_credential_ids,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *StartConfirmSignInResponse) Reset() {
+	*x = StartConfirmSignInResponse{}
+	mi := &file_sock_v1_identity_proto_msgTypes[96]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StartConfirmSignInResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StartConfirmSignInResponse) ProtoMessage() {}
+
+func (x *StartConfirmSignInResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_sock_v1_identity_proto_msgTypes[96]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StartConfirmSignInResponse.ProtoReflect.Descriptor instead.
+func (*StartConfirmSignInResponse) Descriptor() ([]byte, []int) {
+	return file_sock_v1_identity_proto_rawDescGZIP(), []int{96}
+}
+
+func (x *StartConfirmSignInResponse) GetChallenge() []byte {
+	if x != nil {
+		return x.Challenge
+	}
+	return nil
+}
+
+func (x *StartConfirmSignInResponse) GetRpId() string {
+	if x != nil {
+		return x.RpId
+	}
+	return ""
+}
+
+func (x *StartConfirmSignInResponse) GetAllowCredentialIds() [][]byte {
+	if x != nil {
+		return x.AllowCredentialIds
+	}
+	return nil
+}
+
+type ConfirmSignInRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The challenge from StartConfirmSignIn.
+	Challenge []byte `protobuf:"bytes,1,opt,name=challenge,proto3" json:"challenge,omitempty"`
+	// As the platform returns them; the hub parses and never re-encodes. User
+	// verification must be set.
+	CredentialId      []byte `protobuf:"bytes,2,opt,name=credential_id,json=credentialId,proto3" json:"credential_id,omitempty"`
+	ClientDataJson    []byte `protobuf:"bytes,3,opt,name=client_data_json,json=clientDataJson,proto3" json:"client_data_json,omitempty"`
+	AuthenticatorData []byte `protobuf:"bytes,4,opt,name=authenticator_data,json=authenticatorData,proto3" json:"authenticator_data,omitempty"`
+	Signature         []byte `protobuf:"bytes,5,opt,name=signature,proto3" json:"signature,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *ConfirmSignInRequest) Reset() {
+	*x = ConfirmSignInRequest{}
+	mi := &file_sock_v1_identity_proto_msgTypes[97]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfirmSignInRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfirmSignInRequest) ProtoMessage() {}
+
+func (x *ConfirmSignInRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_sock_v1_identity_proto_msgTypes[97]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConfirmSignInRequest.ProtoReflect.Descriptor instead.
+func (*ConfirmSignInRequest) Descriptor() ([]byte, []int) {
+	return file_sock_v1_identity_proto_rawDescGZIP(), []int{97}
+}
+
+func (x *ConfirmSignInRequest) GetChallenge() []byte {
+	if x != nil {
+		return x.Challenge
+	}
+	return nil
+}
+
+func (x *ConfirmSignInRequest) GetCredentialId() []byte {
+	if x != nil {
+		return x.CredentialId
+	}
+	return nil
+}
+
+func (x *ConfirmSignInRequest) GetClientDataJson() []byte {
+	if x != nil {
+		return x.ClientDataJson
+	}
+	return nil
+}
+
+func (x *ConfirmSignInRequest) GetAuthenticatorData() []byte {
+	if x != nil {
+		return x.AuthenticatorData
+	}
+	return nil
+}
+
+func (x *ConfirmSignInRequest) GetSignature() []byte {
+	if x != nil {
+		return x.Signature
+	}
+	return nil
+}
+
+type ConfirmSignInResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConfirmSignInResponse) Reset() {
+	*x = ConfirmSignInResponse{}
+	mi := &file_sock_v1_identity_proto_msgTypes[98]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfirmSignInResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfirmSignInResponse) ProtoMessage() {}
+
+func (x *ConfirmSignInResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_sock_v1_identity_proto_msgTypes[98]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConfirmSignInResponse.ProtoReflect.Descriptor instead.
+func (*ConfirmSignInResponse) Descriptor() ([]byte, []int) {
+	return file_sock_v1_identity_proto_rawDescGZIP(), []int{98}
+}
+
 type CreatePuppetRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Name  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
@@ -5623,7 +5837,7 @@ type CreatePuppetRequest struct {
 
 func (x *CreatePuppetRequest) Reset() {
 	*x = CreatePuppetRequest{}
-	mi := &file_sock_v1_identity_proto_msgTypes[95]
+	mi := &file_sock_v1_identity_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5635,7 +5849,7 @@ func (x *CreatePuppetRequest) String() string {
 func (*CreatePuppetRequest) ProtoMessage() {}
 
 func (x *CreatePuppetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sock_v1_identity_proto_msgTypes[95]
+	mi := &file_sock_v1_identity_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5648,7 +5862,7 @@ func (x *CreatePuppetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreatePuppetRequest.ProtoReflect.Descriptor instead.
 func (*CreatePuppetRequest) Descriptor() ([]byte, []int) {
-	return file_sock_v1_identity_proto_rawDescGZIP(), []int{95}
+	return file_sock_v1_identity_proto_rawDescGZIP(), []int{99}
 }
 
 func (x *CreatePuppetRequest) GetName() string {
@@ -5677,7 +5891,7 @@ type CreatePuppetResponse struct {
 
 func (x *CreatePuppetResponse) Reset() {
 	*x = CreatePuppetResponse{}
-	mi := &file_sock_v1_identity_proto_msgTypes[96]
+	mi := &file_sock_v1_identity_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5689,7 +5903,7 @@ func (x *CreatePuppetResponse) String() string {
 func (*CreatePuppetResponse) ProtoMessage() {}
 
 func (x *CreatePuppetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sock_v1_identity_proto_msgTypes[96]
+	mi := &file_sock_v1_identity_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5702,7 +5916,7 @@ func (x *CreatePuppetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreatePuppetResponse.ProtoReflect.Descriptor instead.
 func (*CreatePuppetResponse) Descriptor() ([]byte, []int) {
-	return file_sock_v1_identity_proto_rawDescGZIP(), []int{96}
+	return file_sock_v1_identity_proto_rawDescGZIP(), []int{100}
 }
 
 func (x *CreatePuppetResponse) GetPuppet() *Account {
@@ -5734,7 +5948,7 @@ type ListPuppetsRequest struct {
 
 func (x *ListPuppetsRequest) Reset() {
 	*x = ListPuppetsRequest{}
-	mi := &file_sock_v1_identity_proto_msgTypes[97]
+	mi := &file_sock_v1_identity_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5746,7 +5960,7 @@ func (x *ListPuppetsRequest) String() string {
 func (*ListPuppetsRequest) ProtoMessage() {}
 
 func (x *ListPuppetsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sock_v1_identity_proto_msgTypes[97]
+	mi := &file_sock_v1_identity_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5759,7 +5973,7 @@ func (x *ListPuppetsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPuppetsRequest.ProtoReflect.Descriptor instead.
 func (*ListPuppetsRequest) Descriptor() ([]byte, []int) {
-	return file_sock_v1_identity_proto_rawDescGZIP(), []int{97}
+	return file_sock_v1_identity_proto_rawDescGZIP(), []int{101}
 }
 
 type ListPuppetsResponse struct {
@@ -5771,7 +5985,7 @@ type ListPuppetsResponse struct {
 
 func (x *ListPuppetsResponse) Reset() {
 	*x = ListPuppetsResponse{}
-	mi := &file_sock_v1_identity_proto_msgTypes[98]
+	mi := &file_sock_v1_identity_proto_msgTypes[102]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5783,7 +5997,7 @@ func (x *ListPuppetsResponse) String() string {
 func (*ListPuppetsResponse) ProtoMessage() {}
 
 func (x *ListPuppetsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sock_v1_identity_proto_msgTypes[98]
+	mi := &file_sock_v1_identity_proto_msgTypes[102]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5796,7 +6010,7 @@ func (x *ListPuppetsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPuppetsResponse.ProtoReflect.Descriptor instead.
 func (*ListPuppetsResponse) Descriptor() ([]byte, []int) {
-	return file_sock_v1_identity_proto_rawDescGZIP(), []int{98}
+	return file_sock_v1_identity_proto_rawDescGZIP(), []int{102}
 }
 
 func (x *ListPuppetsResponse) GetPuppets() []*PuppetWithDevices {
@@ -5820,7 +6034,7 @@ type PuppetWithDevices struct {
 
 func (x *PuppetWithDevices) Reset() {
 	*x = PuppetWithDevices{}
-	mi := &file_sock_v1_identity_proto_msgTypes[99]
+	mi := &file_sock_v1_identity_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5832,7 +6046,7 @@ func (x *PuppetWithDevices) String() string {
 func (*PuppetWithDevices) ProtoMessage() {}
 
 func (x *PuppetWithDevices) ProtoReflect() protoreflect.Message {
-	mi := &file_sock_v1_identity_proto_msgTypes[99]
+	mi := &file_sock_v1_identity_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5845,7 +6059,7 @@ func (x *PuppetWithDevices) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PuppetWithDevices.ProtoReflect.Descriptor instead.
 func (*PuppetWithDevices) Descriptor() ([]byte, []int) {
-	return file_sock_v1_identity_proto_rawDescGZIP(), []int{99}
+	return file_sock_v1_identity_proto_rawDescGZIP(), []int{103}
 }
 
 func (x *PuppetWithDevices) GetPuppet() *Account {
@@ -5879,7 +6093,7 @@ type MintPuppetTokenRequest struct {
 
 func (x *MintPuppetTokenRequest) Reset() {
 	*x = MintPuppetTokenRequest{}
-	mi := &file_sock_v1_identity_proto_msgTypes[100]
+	mi := &file_sock_v1_identity_proto_msgTypes[104]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5891,7 +6105,7 @@ func (x *MintPuppetTokenRequest) String() string {
 func (*MintPuppetTokenRequest) ProtoMessage() {}
 
 func (x *MintPuppetTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sock_v1_identity_proto_msgTypes[100]
+	mi := &file_sock_v1_identity_proto_msgTypes[104]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5904,7 +6118,7 @@ func (x *MintPuppetTokenRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MintPuppetTokenRequest.ProtoReflect.Descriptor instead.
 func (*MintPuppetTokenRequest) Descriptor() ([]byte, []int) {
-	return file_sock_v1_identity_proto_rawDescGZIP(), []int{100}
+	return file_sock_v1_identity_proto_rawDescGZIP(), []int{104}
 }
 
 func (x *MintPuppetTokenRequest) GetPuppetId() string {
@@ -5931,7 +6145,7 @@ type MintPuppetTokenResponse struct {
 
 func (x *MintPuppetTokenResponse) Reset() {
 	*x = MintPuppetTokenResponse{}
-	mi := &file_sock_v1_identity_proto_msgTypes[101]
+	mi := &file_sock_v1_identity_proto_msgTypes[105]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5943,7 +6157,7 @@ func (x *MintPuppetTokenResponse) String() string {
 func (*MintPuppetTokenResponse) ProtoMessage() {}
 
 func (x *MintPuppetTokenResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sock_v1_identity_proto_msgTypes[101]
+	mi := &file_sock_v1_identity_proto_msgTypes[105]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5956,7 +6170,7 @@ func (x *MintPuppetTokenResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MintPuppetTokenResponse.ProtoReflect.Descriptor instead.
 func (*MintPuppetTokenResponse) Descriptor() ([]byte, []int) {
-	return file_sock_v1_identity_proto_rawDescGZIP(), []int{101}
+	return file_sock_v1_identity_proto_rawDescGZIP(), []int{105}
 }
 
 func (x *MintPuppetTokenResponse) GetDevice() *Device {
@@ -5982,7 +6196,7 @@ type ErasePuppetRequest struct {
 
 func (x *ErasePuppetRequest) Reset() {
 	*x = ErasePuppetRequest{}
-	mi := &file_sock_v1_identity_proto_msgTypes[102]
+	mi := &file_sock_v1_identity_proto_msgTypes[106]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5994,7 +6208,7 @@ func (x *ErasePuppetRequest) String() string {
 func (*ErasePuppetRequest) ProtoMessage() {}
 
 func (x *ErasePuppetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sock_v1_identity_proto_msgTypes[102]
+	mi := &file_sock_v1_identity_proto_msgTypes[106]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6007,7 +6221,7 @@ func (x *ErasePuppetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ErasePuppetRequest.ProtoReflect.Descriptor instead.
 func (*ErasePuppetRequest) Descriptor() ([]byte, []int) {
-	return file_sock_v1_identity_proto_rawDescGZIP(), []int{102}
+	return file_sock_v1_identity_proto_rawDescGZIP(), []int{106}
 }
 
 func (x *ErasePuppetRequest) GetPuppetId() string {
@@ -6025,7 +6239,7 @@ type ErasePuppetResponse struct {
 
 func (x *ErasePuppetResponse) Reset() {
 	*x = ErasePuppetResponse{}
-	mi := &file_sock_v1_identity_proto_msgTypes[103]
+	mi := &file_sock_v1_identity_proto_msgTypes[107]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6037,7 +6251,7 @@ func (x *ErasePuppetResponse) String() string {
 func (*ErasePuppetResponse) ProtoMessage() {}
 
 func (x *ErasePuppetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sock_v1_identity_proto_msgTypes[103]
+	mi := &file_sock_v1_identity_proto_msgTypes[107]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6050,7 +6264,7 @@ func (x *ErasePuppetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ErasePuppetResponse.ProtoReflect.Descriptor instead.
 func (*ErasePuppetResponse) Descriptor() ([]byte, []int) {
-	return file_sock_v1_identity_proto_rawDescGZIP(), []int{103}
+	return file_sock_v1_identity_proto_rawDescGZIP(), []int{107}
 }
 
 type ArchivePuppetRequest struct {
@@ -6062,7 +6276,7 @@ type ArchivePuppetRequest struct {
 
 func (x *ArchivePuppetRequest) Reset() {
 	*x = ArchivePuppetRequest{}
-	mi := &file_sock_v1_identity_proto_msgTypes[104]
+	mi := &file_sock_v1_identity_proto_msgTypes[108]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6074,7 +6288,7 @@ func (x *ArchivePuppetRequest) String() string {
 func (*ArchivePuppetRequest) ProtoMessage() {}
 
 func (x *ArchivePuppetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sock_v1_identity_proto_msgTypes[104]
+	mi := &file_sock_v1_identity_proto_msgTypes[108]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6087,7 +6301,7 @@ func (x *ArchivePuppetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArchivePuppetRequest.ProtoReflect.Descriptor instead.
 func (*ArchivePuppetRequest) Descriptor() ([]byte, []int) {
-	return file_sock_v1_identity_proto_rawDescGZIP(), []int{104}
+	return file_sock_v1_identity_proto_rawDescGZIP(), []int{108}
 }
 
 func (x *ArchivePuppetRequest) GetPuppetId() string {
@@ -6107,7 +6321,7 @@ type ArchivePuppetResponse struct {
 
 func (x *ArchivePuppetResponse) Reset() {
 	*x = ArchivePuppetResponse{}
-	mi := &file_sock_v1_identity_proto_msgTypes[105]
+	mi := &file_sock_v1_identity_proto_msgTypes[109]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6119,7 +6333,7 @@ func (x *ArchivePuppetResponse) String() string {
 func (*ArchivePuppetResponse) ProtoMessage() {}
 
 func (x *ArchivePuppetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sock_v1_identity_proto_msgTypes[105]
+	mi := &file_sock_v1_identity_proto_msgTypes[109]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6132,7 +6346,7 @@ func (x *ArchivePuppetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArchivePuppetResponse.ProtoReflect.Descriptor instead.
 func (*ArchivePuppetResponse) Descriptor() ([]byte, []int) {
-	return file_sock_v1_identity_proto_rawDescGZIP(), []int{105}
+	return file_sock_v1_identity_proto_rawDescGZIP(), []int{109}
 }
 
 func (x *ArchivePuppetResponse) GetArchivedAt() *timestamppb.Timestamp {
@@ -6151,7 +6365,7 @@ type UnarchivePuppetRequest struct {
 
 func (x *UnarchivePuppetRequest) Reset() {
 	*x = UnarchivePuppetRequest{}
-	mi := &file_sock_v1_identity_proto_msgTypes[106]
+	mi := &file_sock_v1_identity_proto_msgTypes[110]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6163,7 +6377,7 @@ func (x *UnarchivePuppetRequest) String() string {
 func (*UnarchivePuppetRequest) ProtoMessage() {}
 
 func (x *UnarchivePuppetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sock_v1_identity_proto_msgTypes[106]
+	mi := &file_sock_v1_identity_proto_msgTypes[110]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6176,7 +6390,7 @@ func (x *UnarchivePuppetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UnarchivePuppetRequest.ProtoReflect.Descriptor instead.
 func (*UnarchivePuppetRequest) Descriptor() ([]byte, []int) {
-	return file_sock_v1_identity_proto_rawDescGZIP(), []int{106}
+	return file_sock_v1_identity_proto_rawDescGZIP(), []int{110}
 }
 
 func (x *UnarchivePuppetRequest) GetPuppetId() string {
@@ -6194,7 +6408,7 @@ type UnarchivePuppetResponse struct {
 
 func (x *UnarchivePuppetResponse) Reset() {
 	*x = UnarchivePuppetResponse{}
-	mi := &file_sock_v1_identity_proto_msgTypes[107]
+	mi := &file_sock_v1_identity_proto_msgTypes[111]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6206,7 +6420,7 @@ func (x *UnarchivePuppetResponse) String() string {
 func (*UnarchivePuppetResponse) ProtoMessage() {}
 
 func (x *UnarchivePuppetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sock_v1_identity_proto_msgTypes[107]
+	mi := &file_sock_v1_identity_proto_msgTypes[111]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6219,7 +6433,7 @@ func (x *UnarchivePuppetResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UnarchivePuppetResponse.ProtoReflect.Descriptor instead.
 func (*UnarchivePuppetResponse) Descriptor() ([]byte, []int) {
-	return file_sock_v1_identity_proto_rawDescGZIP(), []int{107}
+	return file_sock_v1_identity_proto_rawDescGZIP(), []int{111}
 }
 
 type IssueConnectorPuppetTokenRequest struct {
@@ -6233,7 +6447,7 @@ type IssueConnectorPuppetTokenRequest struct {
 
 func (x *IssueConnectorPuppetTokenRequest) Reset() {
 	*x = IssueConnectorPuppetTokenRequest{}
-	mi := &file_sock_v1_identity_proto_msgTypes[108]
+	mi := &file_sock_v1_identity_proto_msgTypes[112]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6245,7 +6459,7 @@ func (x *IssueConnectorPuppetTokenRequest) String() string {
 func (*IssueConnectorPuppetTokenRequest) ProtoMessage() {}
 
 func (x *IssueConnectorPuppetTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sock_v1_identity_proto_msgTypes[108]
+	mi := &file_sock_v1_identity_proto_msgTypes[112]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6258,7 +6472,7 @@ func (x *IssueConnectorPuppetTokenRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IssueConnectorPuppetTokenRequest.ProtoReflect.Descriptor instead.
 func (*IssueConnectorPuppetTokenRequest) Descriptor() ([]byte, []int) {
-	return file_sock_v1_identity_proto_rawDescGZIP(), []int{108}
+	return file_sock_v1_identity_proto_rawDescGZIP(), []int{112}
 }
 
 func (x *IssueConnectorPuppetTokenRequest) GetAccessToken() string {
@@ -6289,7 +6503,7 @@ type IssueConnectorPuppetTokenResponse struct {
 
 func (x *IssueConnectorPuppetTokenResponse) Reset() {
 	*x = IssueConnectorPuppetTokenResponse{}
-	mi := &file_sock_v1_identity_proto_msgTypes[109]
+	mi := &file_sock_v1_identity_proto_msgTypes[113]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6301,7 +6515,7 @@ func (x *IssueConnectorPuppetTokenResponse) String() string {
 func (*IssueConnectorPuppetTokenResponse) ProtoMessage() {}
 
 func (x *IssueConnectorPuppetTokenResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sock_v1_identity_proto_msgTypes[109]
+	mi := &file_sock_v1_identity_proto_msgTypes[113]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6314,7 +6528,7 @@ func (x *IssueConnectorPuppetTokenResponse) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use IssueConnectorPuppetTokenResponse.ProtoReflect.Descriptor instead.
 func (*IssueConnectorPuppetTokenResponse) Descriptor() ([]byte, []int) {
-	return file_sock_v1_identity_proto_rawDescGZIP(), []int{109}
+	return file_sock_v1_identity_proto_rawDescGZIP(), []int{113}
 }
 
 func (x *IssueConnectorPuppetTokenResponse) GetDevice() *Device {
@@ -6355,7 +6569,7 @@ type RevokeConnectorDeviceRequest struct {
 
 func (x *RevokeConnectorDeviceRequest) Reset() {
 	*x = RevokeConnectorDeviceRequest{}
-	mi := &file_sock_v1_identity_proto_msgTypes[110]
+	mi := &file_sock_v1_identity_proto_msgTypes[114]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6367,7 +6581,7 @@ func (x *RevokeConnectorDeviceRequest) String() string {
 func (*RevokeConnectorDeviceRequest) ProtoMessage() {}
 
 func (x *RevokeConnectorDeviceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sock_v1_identity_proto_msgTypes[110]
+	mi := &file_sock_v1_identity_proto_msgTypes[114]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6380,7 +6594,7 @@ func (x *RevokeConnectorDeviceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeConnectorDeviceRequest.ProtoReflect.Descriptor instead.
 func (*RevokeConnectorDeviceRequest) Descriptor() ([]byte, []int) {
-	return file_sock_v1_identity_proto_rawDescGZIP(), []int{110}
+	return file_sock_v1_identity_proto_rawDescGZIP(), []int{114}
 }
 
 func (x *RevokeConnectorDeviceRequest) GetAccessToken() string {
@@ -6398,7 +6612,7 @@ type RevokeConnectorDeviceResponse struct {
 
 func (x *RevokeConnectorDeviceResponse) Reset() {
 	*x = RevokeConnectorDeviceResponse{}
-	mi := &file_sock_v1_identity_proto_msgTypes[111]
+	mi := &file_sock_v1_identity_proto_msgTypes[115]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6410,7 +6624,7 @@ func (x *RevokeConnectorDeviceResponse) String() string {
 func (*RevokeConnectorDeviceResponse) ProtoMessage() {}
 
 func (x *RevokeConnectorDeviceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sock_v1_identity_proto_msgTypes[111]
+	mi := &file_sock_v1_identity_proto_msgTypes[115]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6423,7 +6637,7 @@ func (x *RevokeConnectorDeviceResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeConnectorDeviceResponse.ProtoReflect.Descriptor instead.
 func (*RevokeConnectorDeviceResponse) Descriptor() ([]byte, []int) {
-	return file_sock_v1_identity_proto_rawDescGZIP(), []int{111}
+	return file_sock_v1_identity_proto_rawDescGZIP(), []int{115}
 }
 
 type ExportIdentityDataRequest struct {
@@ -6434,7 +6648,7 @@ type ExportIdentityDataRequest struct {
 
 func (x *ExportIdentityDataRequest) Reset() {
 	*x = ExportIdentityDataRequest{}
-	mi := &file_sock_v1_identity_proto_msgTypes[112]
+	mi := &file_sock_v1_identity_proto_msgTypes[116]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6446,7 +6660,7 @@ func (x *ExportIdentityDataRequest) String() string {
 func (*ExportIdentityDataRequest) ProtoMessage() {}
 
 func (x *ExportIdentityDataRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sock_v1_identity_proto_msgTypes[112]
+	mi := &file_sock_v1_identity_proto_msgTypes[116]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6459,7 +6673,7 @@ func (x *ExportIdentityDataRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportIdentityDataRequest.ProtoReflect.Descriptor instead.
 func (*ExportIdentityDataRequest) Descriptor() ([]byte, []int) {
-	return file_sock_v1_identity_proto_rawDescGZIP(), []int{112}
+	return file_sock_v1_identity_proto_rawDescGZIP(), []int{116}
 }
 
 // Identity's half of the GDPR export. MessagingService.ExportMessagingData returns
@@ -6477,7 +6691,7 @@ type ExportIdentityDataResponse struct {
 
 func (x *ExportIdentityDataResponse) Reset() {
 	*x = ExportIdentityDataResponse{}
-	mi := &file_sock_v1_identity_proto_msgTypes[113]
+	mi := &file_sock_v1_identity_proto_msgTypes[117]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6489,7 +6703,7 @@ func (x *ExportIdentityDataResponse) String() string {
 func (*ExportIdentityDataResponse) ProtoMessage() {}
 
 func (x *ExportIdentityDataResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sock_v1_identity_proto_msgTypes[113]
+	mi := &file_sock_v1_identity_proto_msgTypes[117]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6502,7 +6716,7 @@ func (x *ExportIdentityDataResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportIdentityDataResponse.ProtoReflect.Descriptor instead.
 func (*ExportIdentityDataResponse) Descriptor() ([]byte, []int) {
-	return file_sock_v1_identity_proto_rawDescGZIP(), []int{113}
+	return file_sock_v1_identity_proto_rawDescGZIP(), []int{117}
 }
 
 func (x *ExportIdentityDataResponse) GetAccount() *Account {
@@ -6541,7 +6755,7 @@ type EraseAccountRequest struct {
 
 func (x *EraseAccountRequest) Reset() {
 	*x = EraseAccountRequest{}
-	mi := &file_sock_v1_identity_proto_msgTypes[114]
+	mi := &file_sock_v1_identity_proto_msgTypes[118]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6553,7 +6767,7 @@ func (x *EraseAccountRequest) String() string {
 func (*EraseAccountRequest) ProtoMessage() {}
 
 func (x *EraseAccountRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sock_v1_identity_proto_msgTypes[114]
+	mi := &file_sock_v1_identity_proto_msgTypes[118]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6566,7 +6780,7 @@ func (x *EraseAccountRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EraseAccountRequest.ProtoReflect.Descriptor instead.
 func (*EraseAccountRequest) Descriptor() ([]byte, []int) {
-	return file_sock_v1_identity_proto_rawDescGZIP(), []int{114}
+	return file_sock_v1_identity_proto_rawDescGZIP(), []int{118}
 }
 
 type EraseAccountResponse struct {
@@ -6577,7 +6791,7 @@ type EraseAccountResponse struct {
 
 func (x *EraseAccountResponse) Reset() {
 	*x = EraseAccountResponse{}
-	mi := &file_sock_v1_identity_proto_msgTypes[115]
+	mi := &file_sock_v1_identity_proto_msgTypes[119]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6589,7 +6803,7 @@ func (x *EraseAccountResponse) String() string {
 func (*EraseAccountResponse) ProtoMessage() {}
 
 func (x *EraseAccountResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sock_v1_identity_proto_msgTypes[115]
+	mi := &file_sock_v1_identity_proto_msgTypes[119]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6602,7 +6816,7 @@ func (x *EraseAccountResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EraseAccountResponse.ProtoReflect.Descriptor instead.
 func (*EraseAccountResponse) Descriptor() ([]byte, []int) {
-	return file_sock_v1_identity_proto_rawDescGZIP(), []int{115}
+	return file_sock_v1_identity_proto_rawDescGZIP(), []int{119}
 }
 
 var File_sock_v1_identity_proto protoreflect.FileDescriptor
@@ -6910,7 +7124,19 @@ const file_sock_v1_identity_proto_rawDesc = "" +
 	"\x12DenyPairingRequest\x12\x1d\n" +
 	"\n" +
 	"pairing_id\x18\x01 \x01(\tR\tpairingId\"\x15\n" +
-	"\x13DenyPairingResponse\"J\n" +
+	"\x13DenyPairingResponse\"\x1b\n" +
+	"\x19StartConfirmSignInRequest\"\x81\x01\n" +
+	"\x1aStartConfirmSignInResponse\x12\x1c\n" +
+	"\tchallenge\x18\x01 \x01(\fR\tchallenge\x12\x13\n" +
+	"\x05rp_id\x18\x02 \x01(\tR\x04rpId\x120\n" +
+	"\x14allow_credential_ids\x18\x03 \x03(\fR\x12allowCredentialIds\"\xd0\x01\n" +
+	"\x14ConfirmSignInRequest\x12\x1c\n" +
+	"\tchallenge\x18\x01 \x01(\fR\tchallenge\x12#\n" +
+	"\rcredential_id\x18\x02 \x01(\fR\fcredentialId\x12(\n" +
+	"\x10client_data_json\x18\x03 \x01(\fR\x0eclientDataJson\x12-\n" +
+	"\x12authenticator_data\x18\x04 \x01(\fR\x11authenticatorData\x12\x1c\n" +
+	"\tsignature\x18\x05 \x01(\fR\tsignature\"\x17\n" +
+	"\x15ConfirmSignInResponse\"J\n" +
 	"\x13CreatePuppetRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1f\n" +
 	"\vtoken_label\x18\x02 \x01(\tR\n" +
@@ -6993,7 +7219,7 @@ const file_sock_v1_identity_proto_rawDesc = "" +
 	"\aProPlan\x12\x18\n" +
 	"\x14PRO_PLAN_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10PRO_PLAN_MONTHLY\x10\x01\x12\x13\n" +
-	"\x0fPRO_PLAN_YEARLY\x10\x022\xde#\n" +
+	"\x0fPRO_PLAN_YEARLY\x10\x022\x91%\n" +
 	"\x0fIdentityService\x12V\n" +
 	"\x0fSignInWithApple\x12\x1f.sock.v1.SignInWithAppleRequest\x1a .sock.v1.SignInWithAppleResponse\"\x00\x12\\\n" +
 	"\x11RegisterWithApple\x12!.sock.v1.RegisterWithAppleRequest\x1a\".sock.v1.RegisterWithAppleResponse\"\x00\x12V\n" +
@@ -7031,7 +7257,9 @@ const file_sock_v1_identity_proto_rawDesc = "" +
 	"\fListPairings\x12\x1c.sock.v1.ListPairingsRequest\x1a\x1d.sock.v1.ListPairingsResponse\"\x00\x12b\n" +
 	"\x13StartApprovePairing\x12#.sock.v1.StartApprovePairingRequest\x1a$.sock.v1.StartApprovePairingResponse\"\x00\x12S\n" +
 	"\x0eApprovePairing\x12\x1e.sock.v1.ApprovePairingRequest\x1a\x1f.sock.v1.ApprovePairingResponse\"\x00\x12J\n" +
-	"\vDenyPairing\x12\x1b.sock.v1.DenyPairingRequest\x1a\x1c.sock.v1.DenyPairingResponse\"\x00\x12M\n" +
+	"\vDenyPairing\x12\x1b.sock.v1.DenyPairingRequest\x1a\x1c.sock.v1.DenyPairingResponse\"\x00\x12_\n" +
+	"\x12StartConfirmSignIn\x12\".sock.v1.StartConfirmSignInRequest\x1a#.sock.v1.StartConfirmSignInResponse\"\x00\x12P\n" +
+	"\rConfirmSignIn\x12\x1d.sock.v1.ConfirmSignInRequest\x1a\x1e.sock.v1.ConfirmSignInResponse\"\x00\x12M\n" +
 	"\fCreatePuppet\x12\x1c.sock.v1.CreatePuppetRequest\x1a\x1d.sock.v1.CreatePuppetResponse\"\x00\x12J\n" +
 	"\vListPuppets\x12\x1b.sock.v1.ListPuppetsRequest\x1a\x1c.sock.v1.ListPuppetsResponse\"\x00\x12V\n" +
 	"\x0fMintPuppetToken\x12\x1f.sock.v1.MintPuppetTokenRequest\x1a .sock.v1.MintPuppetTokenResponse\"\x00\x12J\n" +
@@ -7061,7 +7289,7 @@ func file_sock_v1_identity_proto_rawDescGZIP() []byte {
 }
 
 var file_sock_v1_identity_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
-var file_sock_v1_identity_proto_msgTypes = make([]protoimpl.MessageInfo, 116)
+var file_sock_v1_identity_proto_msgTypes = make([]protoimpl.MessageInfo, 120)
 var file_sock_v1_identity_proto_goTypes = []any{
 	(AppleClient)(0),                          // 0: sock.v1.AppleClient
 	(Feature)(0),                              // 1: sock.v1.Feature
@@ -7165,31 +7393,35 @@ var file_sock_v1_identity_proto_goTypes = []any{
 	(*ApprovePairingResponse)(nil),            // 99: sock.v1.ApprovePairingResponse
 	(*DenyPairingRequest)(nil),                // 100: sock.v1.DenyPairingRequest
 	(*DenyPairingResponse)(nil),               // 101: sock.v1.DenyPairingResponse
-	(*CreatePuppetRequest)(nil),               // 102: sock.v1.CreatePuppetRequest
-	(*CreatePuppetResponse)(nil),              // 103: sock.v1.CreatePuppetResponse
-	(*ListPuppetsRequest)(nil),                // 104: sock.v1.ListPuppetsRequest
-	(*ListPuppetsResponse)(nil),               // 105: sock.v1.ListPuppetsResponse
-	(*PuppetWithDevices)(nil),                 // 106: sock.v1.PuppetWithDevices
-	(*MintPuppetTokenRequest)(nil),            // 107: sock.v1.MintPuppetTokenRequest
-	(*MintPuppetTokenResponse)(nil),           // 108: sock.v1.MintPuppetTokenResponse
-	(*ErasePuppetRequest)(nil),                // 109: sock.v1.ErasePuppetRequest
-	(*ErasePuppetResponse)(nil),               // 110: sock.v1.ErasePuppetResponse
-	(*ArchivePuppetRequest)(nil),              // 111: sock.v1.ArchivePuppetRequest
-	(*ArchivePuppetResponse)(nil),             // 112: sock.v1.ArchivePuppetResponse
-	(*UnarchivePuppetRequest)(nil),            // 113: sock.v1.UnarchivePuppetRequest
-	(*UnarchivePuppetResponse)(nil),           // 114: sock.v1.UnarchivePuppetResponse
-	(*IssueConnectorPuppetTokenRequest)(nil),  // 115: sock.v1.IssueConnectorPuppetTokenRequest
-	(*IssueConnectorPuppetTokenResponse)(nil), // 116: sock.v1.IssueConnectorPuppetTokenResponse
-	(*RevokeConnectorDeviceRequest)(nil),      // 117: sock.v1.RevokeConnectorDeviceRequest
-	(*RevokeConnectorDeviceResponse)(nil),     // 118: sock.v1.RevokeConnectorDeviceResponse
-	(*ExportIdentityDataRequest)(nil),         // 119: sock.v1.ExportIdentityDataRequest
-	(*ExportIdentityDataResponse)(nil),        // 120: sock.v1.ExportIdentityDataResponse
-	(*EraseAccountRequest)(nil),               // 121: sock.v1.EraseAccountRequest
-	(*EraseAccountResponse)(nil),              // 122: sock.v1.EraseAccountResponse
-	(*timestamppb.Timestamp)(nil),             // 123: google.protobuf.Timestamp
-	(*durationpb.Duration)(nil),               // 124: google.protobuf.Duration
-	(*Account)(nil),                           // 125: sock.v1.Account
-	(*Device)(nil),                            // 126: sock.v1.Device
+	(*StartConfirmSignInRequest)(nil),         // 102: sock.v1.StartConfirmSignInRequest
+	(*StartConfirmSignInResponse)(nil),        // 103: sock.v1.StartConfirmSignInResponse
+	(*ConfirmSignInRequest)(nil),              // 104: sock.v1.ConfirmSignInRequest
+	(*ConfirmSignInResponse)(nil),             // 105: sock.v1.ConfirmSignInResponse
+	(*CreatePuppetRequest)(nil),               // 106: sock.v1.CreatePuppetRequest
+	(*CreatePuppetResponse)(nil),              // 107: sock.v1.CreatePuppetResponse
+	(*ListPuppetsRequest)(nil),                // 108: sock.v1.ListPuppetsRequest
+	(*ListPuppetsResponse)(nil),               // 109: sock.v1.ListPuppetsResponse
+	(*PuppetWithDevices)(nil),                 // 110: sock.v1.PuppetWithDevices
+	(*MintPuppetTokenRequest)(nil),            // 111: sock.v1.MintPuppetTokenRequest
+	(*MintPuppetTokenResponse)(nil),           // 112: sock.v1.MintPuppetTokenResponse
+	(*ErasePuppetRequest)(nil),                // 113: sock.v1.ErasePuppetRequest
+	(*ErasePuppetResponse)(nil),               // 114: sock.v1.ErasePuppetResponse
+	(*ArchivePuppetRequest)(nil),              // 115: sock.v1.ArchivePuppetRequest
+	(*ArchivePuppetResponse)(nil),             // 116: sock.v1.ArchivePuppetResponse
+	(*UnarchivePuppetRequest)(nil),            // 117: sock.v1.UnarchivePuppetRequest
+	(*UnarchivePuppetResponse)(nil),           // 118: sock.v1.UnarchivePuppetResponse
+	(*IssueConnectorPuppetTokenRequest)(nil),  // 119: sock.v1.IssueConnectorPuppetTokenRequest
+	(*IssueConnectorPuppetTokenResponse)(nil), // 120: sock.v1.IssueConnectorPuppetTokenResponse
+	(*RevokeConnectorDeviceRequest)(nil),      // 121: sock.v1.RevokeConnectorDeviceRequest
+	(*RevokeConnectorDeviceResponse)(nil),     // 122: sock.v1.RevokeConnectorDeviceResponse
+	(*ExportIdentityDataRequest)(nil),         // 123: sock.v1.ExportIdentityDataRequest
+	(*ExportIdentityDataResponse)(nil),        // 124: sock.v1.ExportIdentityDataResponse
+	(*EraseAccountRequest)(nil),               // 125: sock.v1.EraseAccountRequest
+	(*EraseAccountResponse)(nil),              // 126: sock.v1.EraseAccountResponse
+	(*timestamppb.Timestamp)(nil),             // 127: google.protobuf.Timestamp
+	(*durationpb.Duration)(nil),               // 128: google.protobuf.Duration
+	(*Account)(nil),                           // 129: sock.v1.Account
+	(*Device)(nil),                            // 130: sock.v1.Device
 }
 var file_sock_v1_identity_proto_depIdxs = []int32{
 	0,   // 0: sock.v1.SignInWithAppleRequest.apple_client:type_name -> sock.v1.AppleClient
@@ -7204,65 +7436,65 @@ var file_sock_v1_identity_proto_depIdxs = []int32{
 	26,  // 9: sock.v1.VerifyEmailSignInResponse.registration:type_name -> sock.v1.RegistrationTicket
 	53,  // 10: sock.v1.SignInWithEmailPasswordResponse.session:type_name -> sock.v1.Session
 	26,  // 11: sock.v1.SignInWithEmailPasswordResponse.registration:type_name -> sock.v1.RegistrationTicket
-	123, // 12: sock.v1.RegistrationTicket.expires_at:type_name -> google.protobuf.Timestamp
+	127, // 12: sock.v1.RegistrationTicket.expires_at:type_name -> google.protobuf.Timestamp
 	53,  // 13: sock.v1.SignInWithGoogleResponse.session:type_name -> sock.v1.Session
 	26,  // 14: sock.v1.SignInWithGoogleResponse.registration:type_name -> sock.v1.RegistrationTicket
-	123, // 15: sock.v1.StartTerminalSignInResponse.expires_at:type_name -> google.protobuf.Timestamp
-	124, // 16: sock.v1.StartTerminalSignInResponse.poll_interval:type_name -> google.protobuf.Duration
+	127, // 15: sock.v1.StartTerminalSignInResponse.expires_at:type_name -> google.protobuf.Timestamp
+	128, // 16: sock.v1.StartTerminalSignInResponse.poll_interval:type_name -> google.protobuf.Duration
 	53,  // 17: sock.v1.FinishTerminalSignInResponse.session:type_name -> sock.v1.Session
 	26,  // 18: sock.v1.FinishTerminalSignInResponse.registration:type_name -> sock.v1.RegistrationTicket
 	33,  // 19: sock.v1.FinishTerminalSignInResponse.pending:type_name -> sock.v1.TerminalSignInPending
-	124, // 20: sock.v1.TerminalSignInPending.retry_after:type_name -> google.protobuf.Duration
+	128, // 20: sock.v1.TerminalSignInPending.retry_after:type_name -> google.protobuf.Duration
 	38,  // 21: sock.v1.FinishPasskeyRegistrationResponse.passkey:type_name -> sock.v1.Passkey
-	123, // 22: sock.v1.Passkey.created_at:type_name -> google.protobuf.Timestamp
+	127, // 22: sock.v1.Passkey.created_at:type_name -> google.protobuf.Timestamp
 	41,  // 23: sock.v1.ListSignInIdentitiesResponse.email:type_name -> sock.v1.EmailSignIn
 	38,  // 24: sock.v1.ListPasskeysResponse.passkeys:type_name -> sock.v1.Passkey
 	53,  // 25: sock.v1.SignInWithPasskeyResponse.session:type_name -> sock.v1.Session
-	125, // 26: sock.v1.Session.account:type_name -> sock.v1.Account
-	126, // 27: sock.v1.Session.device:type_name -> sock.v1.Device
-	125, // 28: sock.v1.GetMeResponse.account:type_name -> sock.v1.Account
+	129, // 26: sock.v1.Session.account:type_name -> sock.v1.Account
+	130, // 27: sock.v1.Session.device:type_name -> sock.v1.Device
+	129, // 28: sock.v1.GetMeResponse.account:type_name -> sock.v1.Account
 	64,  // 29: sock.v1.GetMeResponse.pro:type_name -> sock.v1.ProStatus
 	2,   // 30: sock.v1.GetMeResponse.plan:type_name -> sock.v1.Plan
 	58,  // 31: sock.v1.GetMeResponse.limits:type_name -> sock.v1.PlanLimits
 	1,   // 32: sock.v1.GetMeResponse.features:type_name -> sock.v1.Feature
 	3,   // 33: sock.v1.LimitRequest.key:type_name -> sock.v1.LimitKey
-	123, // 34: sock.v1.LimitRequest.created_at:type_name -> google.protobuf.Timestamp
+	127, // 34: sock.v1.LimitRequest.created_at:type_name -> google.protobuf.Timestamp
 	4,   // 35: sock.v1.LimitRequest.state:type_name -> sock.v1.LimitRequestState
-	123, // 36: sock.v1.LimitRequest.decided_at:type_name -> google.protobuf.Timestamp
+	127, // 36: sock.v1.LimitRequest.decided_at:type_name -> google.protobuf.Timestamp
 	3,   // 37: sock.v1.RequestLimitIncreaseRequest.key:type_name -> sock.v1.LimitKey
 	59,  // 38: sock.v1.RequestLimitIncreaseResponse.request:type_name -> sock.v1.LimitRequest
 	59,  // 39: sock.v1.ListMyLimitRequestsResponse.requests:type_name -> sock.v1.LimitRequest
 	5,   // 40: sock.v1.ProStatus.source:type_name -> sock.v1.ProSource
-	123, // 41: sock.v1.ProStatus.active_until:type_name -> google.protobuf.Timestamp
+	127, // 41: sock.v1.ProStatus.active_until:type_name -> google.protobuf.Timestamp
 	6,   // 42: sock.v1.StartCheckoutRequest.plan:type_name -> sock.v1.ProPlan
-	125, // 43: sock.v1.GetAccountsResponse.accounts:type_name -> sock.v1.Account
-	125, // 44: sock.v1.LookupHandleResponse.account:type_name -> sock.v1.Account
-	125, // 45: sock.v1.UpdateDisplayNameResponse.account:type_name -> sock.v1.Account
-	125, // 46: sock.v1.ChangeHandleResponse.account:type_name -> sock.v1.Account
-	126, // 47: sock.v1.ListDevicesResponse.devices:type_name -> sock.v1.Device
-	126, // 48: sock.v1.MintMachineKeyResponse.device:type_name -> sock.v1.Device
-	126, // 49: sock.v1.MintEnrollmentKeyResponse.device:type_name -> sock.v1.Device
-	123, // 50: sock.v1.StartPairingResponse.expires_at:type_name -> google.protobuf.Timestamp
-	124, // 51: sock.v1.StartPairingResponse.poll_interval:type_name -> google.protobuf.Duration
+	129, // 43: sock.v1.GetAccountsResponse.accounts:type_name -> sock.v1.Account
+	129, // 44: sock.v1.LookupHandleResponse.account:type_name -> sock.v1.Account
+	129, // 45: sock.v1.UpdateDisplayNameResponse.account:type_name -> sock.v1.Account
+	129, // 46: sock.v1.ChangeHandleResponse.account:type_name -> sock.v1.Account
+	130, // 47: sock.v1.ListDevicesResponse.devices:type_name -> sock.v1.Device
+	130, // 48: sock.v1.MintMachineKeyResponse.device:type_name -> sock.v1.Device
+	130, // 49: sock.v1.MintEnrollmentKeyResponse.device:type_name -> sock.v1.Device
+	127, // 50: sock.v1.StartPairingResponse.expires_at:type_name -> google.protobuf.Timestamp
+	128, // 51: sock.v1.StartPairingResponse.poll_interval:type_name -> google.protobuf.Duration
 	91,  // 52: sock.v1.FinishPairingResponse.machine_key:type_name -> sock.v1.MachineKeyIssued
 	92,  // 53: sock.v1.FinishPairingResponse.pending:type_name -> sock.v1.PairingPending
-	126, // 54: sock.v1.MachineKeyIssued.device:type_name -> sock.v1.Device
-	124, // 55: sock.v1.PairingPending.retry_after:type_name -> google.protobuf.Duration
+	130, // 54: sock.v1.MachineKeyIssued.device:type_name -> sock.v1.Device
+	128, // 55: sock.v1.PairingPending.retry_after:type_name -> google.protobuf.Duration
 	95,  // 56: sock.v1.ListPairingsResponse.pairings:type_name -> sock.v1.Pairing
-	123, // 57: sock.v1.Pairing.created_at:type_name -> google.protobuf.Timestamp
-	123, // 58: sock.v1.Pairing.expires_at:type_name -> google.protobuf.Timestamp
-	125, // 59: sock.v1.CreatePuppetResponse.puppet:type_name -> sock.v1.Account
-	126, // 60: sock.v1.CreatePuppetResponse.device:type_name -> sock.v1.Device
-	106, // 61: sock.v1.ListPuppetsResponse.puppets:type_name -> sock.v1.PuppetWithDevices
-	125, // 62: sock.v1.PuppetWithDevices.puppet:type_name -> sock.v1.Account
-	126, // 63: sock.v1.PuppetWithDevices.devices:type_name -> sock.v1.Device
-	123, // 64: sock.v1.PuppetWithDevices.archived_at:type_name -> google.protobuf.Timestamp
-	126, // 65: sock.v1.MintPuppetTokenResponse.device:type_name -> sock.v1.Device
-	123, // 66: sock.v1.ArchivePuppetResponse.archived_at:type_name -> google.protobuf.Timestamp
-	126, // 67: sock.v1.IssueConnectorPuppetTokenResponse.device:type_name -> sock.v1.Device
-	125, // 68: sock.v1.ExportIdentityDataResponse.account:type_name -> sock.v1.Account
-	126, // 69: sock.v1.ExportIdentityDataResponse.devices:type_name -> sock.v1.Device
-	106, // 70: sock.v1.ExportIdentityDataResponse.puppets:type_name -> sock.v1.PuppetWithDevices
+	127, // 57: sock.v1.Pairing.created_at:type_name -> google.protobuf.Timestamp
+	127, // 58: sock.v1.Pairing.expires_at:type_name -> google.protobuf.Timestamp
+	129, // 59: sock.v1.CreatePuppetResponse.puppet:type_name -> sock.v1.Account
+	130, // 60: sock.v1.CreatePuppetResponse.device:type_name -> sock.v1.Device
+	110, // 61: sock.v1.ListPuppetsResponse.puppets:type_name -> sock.v1.PuppetWithDevices
+	129, // 62: sock.v1.PuppetWithDevices.puppet:type_name -> sock.v1.Account
+	130, // 63: sock.v1.PuppetWithDevices.devices:type_name -> sock.v1.Device
+	127, // 64: sock.v1.PuppetWithDevices.archived_at:type_name -> google.protobuf.Timestamp
+	130, // 65: sock.v1.MintPuppetTokenResponse.device:type_name -> sock.v1.Device
+	127, // 66: sock.v1.ArchivePuppetResponse.archived_at:type_name -> google.protobuf.Timestamp
+	130, // 67: sock.v1.IssueConnectorPuppetTokenResponse.device:type_name -> sock.v1.Device
+	129, // 68: sock.v1.ExportIdentityDataResponse.account:type_name -> sock.v1.Account
+	130, // 69: sock.v1.ExportIdentityDataResponse.devices:type_name -> sock.v1.Device
+	110, // 70: sock.v1.ExportIdentityDataResponse.puppets:type_name -> sock.v1.PuppetWithDevices
 	7,   // 71: sock.v1.IdentityService.SignInWithApple:input_type -> sock.v1.SignInWithAppleRequest
 	9,   // 72: sock.v1.IdentityService.RegisterWithApple:input_type -> sock.v1.RegisterWithAppleRequest
 	11,  // 73: sock.v1.IdentityService.SignInWithEmail:input_type -> sock.v1.SignInWithEmailRequest
@@ -7300,73 +7532,77 @@ var file_sock_v1_identity_proto_depIdxs = []int32{
 	96,  // 105: sock.v1.IdentityService.StartApprovePairing:input_type -> sock.v1.StartApprovePairingRequest
 	98,  // 106: sock.v1.IdentityService.ApprovePairing:input_type -> sock.v1.ApprovePairingRequest
 	100, // 107: sock.v1.IdentityService.DenyPairing:input_type -> sock.v1.DenyPairingRequest
-	102, // 108: sock.v1.IdentityService.CreatePuppet:input_type -> sock.v1.CreatePuppetRequest
-	104, // 109: sock.v1.IdentityService.ListPuppets:input_type -> sock.v1.ListPuppetsRequest
-	107, // 110: sock.v1.IdentityService.MintPuppetToken:input_type -> sock.v1.MintPuppetTokenRequest
-	109, // 111: sock.v1.IdentityService.ErasePuppet:input_type -> sock.v1.ErasePuppetRequest
-	111, // 112: sock.v1.IdentityService.ArchivePuppet:input_type -> sock.v1.ArchivePuppetRequest
-	113, // 113: sock.v1.IdentityService.UnarchivePuppet:input_type -> sock.v1.UnarchivePuppetRequest
-	115, // 114: sock.v1.IdentityService.IssueConnectorPuppetToken:input_type -> sock.v1.IssueConnectorPuppetTokenRequest
-	117, // 115: sock.v1.IdentityService.RevokeConnectorDevice:input_type -> sock.v1.RevokeConnectorDeviceRequest
-	119, // 116: sock.v1.IdentityService.ExportIdentityData:input_type -> sock.v1.ExportIdentityDataRequest
-	121, // 117: sock.v1.IdentityService.EraseAccount:input_type -> sock.v1.EraseAccountRequest
-	65,  // 118: sock.v1.IdentityService.StartCheckout:input_type -> sock.v1.StartCheckoutRequest
-	67,  // 119: sock.v1.IdentityService.OpenBillingPortal:input_type -> sock.v1.OpenBillingPortalRequest
-	60,  // 120: sock.v1.IdentityService.RequestLimitIncrease:input_type -> sock.v1.RequestLimitIncreaseRequest
-	62,  // 121: sock.v1.IdentityService.ListMyLimitRequests:input_type -> sock.v1.ListMyLimitRequestsRequest
-	8,   // 122: sock.v1.IdentityService.SignInWithApple:output_type -> sock.v1.SignInWithAppleResponse
-	10,  // 123: sock.v1.IdentityService.RegisterWithApple:output_type -> sock.v1.RegisterWithAppleResponse
-	12,  // 124: sock.v1.IdentityService.SignInWithEmail:output_type -> sock.v1.SignInWithEmailResponse
-	14,  // 125: sock.v1.IdentityService.RegisterWithEmail:output_type -> sock.v1.RegisterWithEmailResponse
-	52,  // 126: sock.v1.IdentityService.AddEmailSignIn:output_type -> sock.v1.AddEmailSignInResponse
-	40,  // 127: sock.v1.IdentityService.ListSignInIdentities:output_type -> sock.v1.ListSignInIdentitiesResponse
-	43,  // 128: sock.v1.IdentityService.RemoveEmailSignIn:output_type -> sock.v1.RemoveEmailSignInResponse
-	21,  // 129: sock.v1.IdentityService.StartEmailSignIn:output_type -> sock.v1.StartEmailSignInResponse
-	23,  // 130: sock.v1.IdentityService.VerifyEmailSignIn:output_type -> sock.v1.VerifyEmailSignInResponse
-	25,  // 131: sock.v1.IdentityService.SignInWithEmailPassword:output_type -> sock.v1.SignInWithEmailPasswordResponse
-	28,  // 132: sock.v1.IdentityService.SignInWithGoogle:output_type -> sock.v1.SignInWithGoogleResponse
-	35,  // 133: sock.v1.IdentityService.StartPasskeyRegistration:output_type -> sock.v1.StartPasskeyRegistrationResponse
-	37,  // 134: sock.v1.IdentityService.FinishPasskeyRegistration:output_type -> sock.v1.FinishPasskeyRegistrationResponse
-	45,  // 135: sock.v1.IdentityService.ListPasskeys:output_type -> sock.v1.ListPasskeysResponse
-	47,  // 136: sock.v1.IdentityService.RemovePasskey:output_type -> sock.v1.RemovePasskeyResponse
-	49,  // 137: sock.v1.IdentityService.StartPasskeySignIn:output_type -> sock.v1.StartPasskeySignInResponse
-	51,  // 138: sock.v1.IdentityService.SignInWithPasskey:output_type -> sock.v1.SignInWithPasskeyResponse
-	55,  // 139: sock.v1.IdentityService.SignOut:output_type -> sock.v1.SignOutResponse
-	16,  // 140: sock.v1.IdentityService.GetRegistrationPolicy:output_type -> sock.v1.GetRegistrationPolicyResponse
-	30,  // 141: sock.v1.IdentityService.StartTerminalSignIn:output_type -> sock.v1.StartTerminalSignInResponse
-	32,  // 142: sock.v1.IdentityService.FinishTerminalSignIn:output_type -> sock.v1.FinishTerminalSignInResponse
-	57,  // 143: sock.v1.IdentityService.GetMe:output_type -> sock.v1.GetMeResponse
-	70,  // 144: sock.v1.IdentityService.AcceptTerms:output_type -> sock.v1.AcceptTermsResponse
-	72,  // 145: sock.v1.IdentityService.GetAccounts:output_type -> sock.v1.GetAccountsResponse
-	74,  // 146: sock.v1.IdentityService.LookupHandle:output_type -> sock.v1.LookupHandleResponse
-	76,  // 147: sock.v1.IdentityService.UpdateDisplayName:output_type -> sock.v1.UpdateDisplayNameResponse
-	78,  // 148: sock.v1.IdentityService.ChangeHandle:output_type -> sock.v1.ChangeHandleResponse
-	80,  // 149: sock.v1.IdentityService.ListDevices:output_type -> sock.v1.ListDevicesResponse
-	82,  // 150: sock.v1.IdentityService.RevokeDevice:output_type -> sock.v1.RevokeDeviceResponse
-	84,  // 151: sock.v1.IdentityService.MintMachineKey:output_type -> sock.v1.MintMachineKeyResponse
-	86,  // 152: sock.v1.IdentityService.MintEnrollmentKey:output_type -> sock.v1.MintEnrollmentKeyResponse
-	88,  // 153: sock.v1.IdentityService.StartPairing:output_type -> sock.v1.StartPairingResponse
-	90,  // 154: sock.v1.IdentityService.FinishPairing:output_type -> sock.v1.FinishPairingResponse
-	94,  // 155: sock.v1.IdentityService.ListPairings:output_type -> sock.v1.ListPairingsResponse
-	97,  // 156: sock.v1.IdentityService.StartApprovePairing:output_type -> sock.v1.StartApprovePairingResponse
-	99,  // 157: sock.v1.IdentityService.ApprovePairing:output_type -> sock.v1.ApprovePairingResponse
-	101, // 158: sock.v1.IdentityService.DenyPairing:output_type -> sock.v1.DenyPairingResponse
-	103, // 159: sock.v1.IdentityService.CreatePuppet:output_type -> sock.v1.CreatePuppetResponse
-	105, // 160: sock.v1.IdentityService.ListPuppets:output_type -> sock.v1.ListPuppetsResponse
-	108, // 161: sock.v1.IdentityService.MintPuppetToken:output_type -> sock.v1.MintPuppetTokenResponse
-	110, // 162: sock.v1.IdentityService.ErasePuppet:output_type -> sock.v1.ErasePuppetResponse
-	112, // 163: sock.v1.IdentityService.ArchivePuppet:output_type -> sock.v1.ArchivePuppetResponse
-	114, // 164: sock.v1.IdentityService.UnarchivePuppet:output_type -> sock.v1.UnarchivePuppetResponse
-	116, // 165: sock.v1.IdentityService.IssueConnectorPuppetToken:output_type -> sock.v1.IssueConnectorPuppetTokenResponse
-	118, // 166: sock.v1.IdentityService.RevokeConnectorDevice:output_type -> sock.v1.RevokeConnectorDeviceResponse
-	120, // 167: sock.v1.IdentityService.ExportIdentityData:output_type -> sock.v1.ExportIdentityDataResponse
-	122, // 168: sock.v1.IdentityService.EraseAccount:output_type -> sock.v1.EraseAccountResponse
-	66,  // 169: sock.v1.IdentityService.StartCheckout:output_type -> sock.v1.StartCheckoutResponse
-	68,  // 170: sock.v1.IdentityService.OpenBillingPortal:output_type -> sock.v1.OpenBillingPortalResponse
-	61,  // 171: sock.v1.IdentityService.RequestLimitIncrease:output_type -> sock.v1.RequestLimitIncreaseResponse
-	63,  // 172: sock.v1.IdentityService.ListMyLimitRequests:output_type -> sock.v1.ListMyLimitRequestsResponse
-	122, // [122:173] is the sub-list for method output_type
-	71,  // [71:122] is the sub-list for method input_type
+	102, // 108: sock.v1.IdentityService.StartConfirmSignIn:input_type -> sock.v1.StartConfirmSignInRequest
+	104, // 109: sock.v1.IdentityService.ConfirmSignIn:input_type -> sock.v1.ConfirmSignInRequest
+	106, // 110: sock.v1.IdentityService.CreatePuppet:input_type -> sock.v1.CreatePuppetRequest
+	108, // 111: sock.v1.IdentityService.ListPuppets:input_type -> sock.v1.ListPuppetsRequest
+	111, // 112: sock.v1.IdentityService.MintPuppetToken:input_type -> sock.v1.MintPuppetTokenRequest
+	113, // 113: sock.v1.IdentityService.ErasePuppet:input_type -> sock.v1.ErasePuppetRequest
+	115, // 114: sock.v1.IdentityService.ArchivePuppet:input_type -> sock.v1.ArchivePuppetRequest
+	117, // 115: sock.v1.IdentityService.UnarchivePuppet:input_type -> sock.v1.UnarchivePuppetRequest
+	119, // 116: sock.v1.IdentityService.IssueConnectorPuppetToken:input_type -> sock.v1.IssueConnectorPuppetTokenRequest
+	121, // 117: sock.v1.IdentityService.RevokeConnectorDevice:input_type -> sock.v1.RevokeConnectorDeviceRequest
+	123, // 118: sock.v1.IdentityService.ExportIdentityData:input_type -> sock.v1.ExportIdentityDataRequest
+	125, // 119: sock.v1.IdentityService.EraseAccount:input_type -> sock.v1.EraseAccountRequest
+	65,  // 120: sock.v1.IdentityService.StartCheckout:input_type -> sock.v1.StartCheckoutRequest
+	67,  // 121: sock.v1.IdentityService.OpenBillingPortal:input_type -> sock.v1.OpenBillingPortalRequest
+	60,  // 122: sock.v1.IdentityService.RequestLimitIncrease:input_type -> sock.v1.RequestLimitIncreaseRequest
+	62,  // 123: sock.v1.IdentityService.ListMyLimitRequests:input_type -> sock.v1.ListMyLimitRequestsRequest
+	8,   // 124: sock.v1.IdentityService.SignInWithApple:output_type -> sock.v1.SignInWithAppleResponse
+	10,  // 125: sock.v1.IdentityService.RegisterWithApple:output_type -> sock.v1.RegisterWithAppleResponse
+	12,  // 126: sock.v1.IdentityService.SignInWithEmail:output_type -> sock.v1.SignInWithEmailResponse
+	14,  // 127: sock.v1.IdentityService.RegisterWithEmail:output_type -> sock.v1.RegisterWithEmailResponse
+	52,  // 128: sock.v1.IdentityService.AddEmailSignIn:output_type -> sock.v1.AddEmailSignInResponse
+	40,  // 129: sock.v1.IdentityService.ListSignInIdentities:output_type -> sock.v1.ListSignInIdentitiesResponse
+	43,  // 130: sock.v1.IdentityService.RemoveEmailSignIn:output_type -> sock.v1.RemoveEmailSignInResponse
+	21,  // 131: sock.v1.IdentityService.StartEmailSignIn:output_type -> sock.v1.StartEmailSignInResponse
+	23,  // 132: sock.v1.IdentityService.VerifyEmailSignIn:output_type -> sock.v1.VerifyEmailSignInResponse
+	25,  // 133: sock.v1.IdentityService.SignInWithEmailPassword:output_type -> sock.v1.SignInWithEmailPasswordResponse
+	28,  // 134: sock.v1.IdentityService.SignInWithGoogle:output_type -> sock.v1.SignInWithGoogleResponse
+	35,  // 135: sock.v1.IdentityService.StartPasskeyRegistration:output_type -> sock.v1.StartPasskeyRegistrationResponse
+	37,  // 136: sock.v1.IdentityService.FinishPasskeyRegistration:output_type -> sock.v1.FinishPasskeyRegistrationResponse
+	45,  // 137: sock.v1.IdentityService.ListPasskeys:output_type -> sock.v1.ListPasskeysResponse
+	47,  // 138: sock.v1.IdentityService.RemovePasskey:output_type -> sock.v1.RemovePasskeyResponse
+	49,  // 139: sock.v1.IdentityService.StartPasskeySignIn:output_type -> sock.v1.StartPasskeySignInResponse
+	51,  // 140: sock.v1.IdentityService.SignInWithPasskey:output_type -> sock.v1.SignInWithPasskeyResponse
+	55,  // 141: sock.v1.IdentityService.SignOut:output_type -> sock.v1.SignOutResponse
+	16,  // 142: sock.v1.IdentityService.GetRegistrationPolicy:output_type -> sock.v1.GetRegistrationPolicyResponse
+	30,  // 143: sock.v1.IdentityService.StartTerminalSignIn:output_type -> sock.v1.StartTerminalSignInResponse
+	32,  // 144: sock.v1.IdentityService.FinishTerminalSignIn:output_type -> sock.v1.FinishTerminalSignInResponse
+	57,  // 145: sock.v1.IdentityService.GetMe:output_type -> sock.v1.GetMeResponse
+	70,  // 146: sock.v1.IdentityService.AcceptTerms:output_type -> sock.v1.AcceptTermsResponse
+	72,  // 147: sock.v1.IdentityService.GetAccounts:output_type -> sock.v1.GetAccountsResponse
+	74,  // 148: sock.v1.IdentityService.LookupHandle:output_type -> sock.v1.LookupHandleResponse
+	76,  // 149: sock.v1.IdentityService.UpdateDisplayName:output_type -> sock.v1.UpdateDisplayNameResponse
+	78,  // 150: sock.v1.IdentityService.ChangeHandle:output_type -> sock.v1.ChangeHandleResponse
+	80,  // 151: sock.v1.IdentityService.ListDevices:output_type -> sock.v1.ListDevicesResponse
+	82,  // 152: sock.v1.IdentityService.RevokeDevice:output_type -> sock.v1.RevokeDeviceResponse
+	84,  // 153: sock.v1.IdentityService.MintMachineKey:output_type -> sock.v1.MintMachineKeyResponse
+	86,  // 154: sock.v1.IdentityService.MintEnrollmentKey:output_type -> sock.v1.MintEnrollmentKeyResponse
+	88,  // 155: sock.v1.IdentityService.StartPairing:output_type -> sock.v1.StartPairingResponse
+	90,  // 156: sock.v1.IdentityService.FinishPairing:output_type -> sock.v1.FinishPairingResponse
+	94,  // 157: sock.v1.IdentityService.ListPairings:output_type -> sock.v1.ListPairingsResponse
+	97,  // 158: sock.v1.IdentityService.StartApprovePairing:output_type -> sock.v1.StartApprovePairingResponse
+	99,  // 159: sock.v1.IdentityService.ApprovePairing:output_type -> sock.v1.ApprovePairingResponse
+	101, // 160: sock.v1.IdentityService.DenyPairing:output_type -> sock.v1.DenyPairingResponse
+	103, // 161: sock.v1.IdentityService.StartConfirmSignIn:output_type -> sock.v1.StartConfirmSignInResponse
+	105, // 162: sock.v1.IdentityService.ConfirmSignIn:output_type -> sock.v1.ConfirmSignInResponse
+	107, // 163: sock.v1.IdentityService.CreatePuppet:output_type -> sock.v1.CreatePuppetResponse
+	109, // 164: sock.v1.IdentityService.ListPuppets:output_type -> sock.v1.ListPuppetsResponse
+	112, // 165: sock.v1.IdentityService.MintPuppetToken:output_type -> sock.v1.MintPuppetTokenResponse
+	114, // 166: sock.v1.IdentityService.ErasePuppet:output_type -> sock.v1.ErasePuppetResponse
+	116, // 167: sock.v1.IdentityService.ArchivePuppet:output_type -> sock.v1.ArchivePuppetResponse
+	118, // 168: sock.v1.IdentityService.UnarchivePuppet:output_type -> sock.v1.UnarchivePuppetResponse
+	120, // 169: sock.v1.IdentityService.IssueConnectorPuppetToken:output_type -> sock.v1.IssueConnectorPuppetTokenResponse
+	122, // 170: sock.v1.IdentityService.RevokeConnectorDevice:output_type -> sock.v1.RevokeConnectorDeviceResponse
+	124, // 171: sock.v1.IdentityService.ExportIdentityData:output_type -> sock.v1.ExportIdentityDataResponse
+	126, // 172: sock.v1.IdentityService.EraseAccount:output_type -> sock.v1.EraseAccountResponse
+	66,  // 173: sock.v1.IdentityService.StartCheckout:output_type -> sock.v1.StartCheckoutResponse
+	68,  // 174: sock.v1.IdentityService.OpenBillingPortal:output_type -> sock.v1.OpenBillingPortalResponse
+	61,  // 175: sock.v1.IdentityService.RequestLimitIncrease:output_type -> sock.v1.RequestLimitIncreaseResponse
+	63,  // 176: sock.v1.IdentityService.ListMyLimitRequests:output_type -> sock.v1.ListMyLimitRequestsResponse
+	124, // [124:177] is the sub-list for method output_type
+	71,  // [71:124] is the sub-list for method input_type
 	71,  // [71:71] is the sub-list for extension type_name
 	71,  // [71:71] is the sub-list for extension extendee
 	0,   // [0:71] is the sub-list for field type_name
@@ -7409,7 +7645,7 @@ func file_sock_v1_identity_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_sock_v1_identity_proto_rawDesc), len(file_sock_v1_identity_proto_rawDesc)),
 			NumEnums:      7,
-			NumMessages:   116,
+			NumMessages:   120,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -73,6 +73,10 @@ service IdentityService {
   rpc StartApprovePairing(StartApprovePairingRequest) returns (StartApprovePairingResponse) {}
   rpc ApprovePairing(ApprovePairingRequest) returns (ApprovePairingResponse) {}
   rpc DenyPairing(DenyPairingRequest) returns (DenyPairingResponse) {}
+  // Human sessions only. Confirms the calling session with a passkey so it
+  // counts as signed in now.
+  rpc StartConfirmSignIn(StartConfirmSignInRequest) returns (StartConfirmSignInResponse) {}
+  rpc ConfirmSignIn(ConfirmSignInRequest) returns (ConfirmSignInResponse) {}
 
   rpc CreatePuppet(CreatePuppetRequest) returns (CreatePuppetResponse) {}
   rpc ListPuppets(ListPuppetsRequest) returns (ListPuppetsResponse) {}
@@ -777,6 +781,28 @@ message DenyPairingRequest {
   string pairing_id = 1;
 }
 message DenyPairingResponse {}
+
+message StartConfirmSignInRequest {}
+message StartConfirmSignInResponse {
+  // 32 bytes, single use, 5 minutes, bound to the calling session.
+  bytes challenge = 1;
+  // joinsock.com.
+  string rp_id = 2;
+  // The caller's registered credential ids.
+  repeated bytes allow_credential_ids = 3;
+}
+
+message ConfirmSignInRequest {
+  // The challenge from StartConfirmSignIn.
+  bytes challenge = 1;
+  // As the platform returns them; the hub parses and never re-encodes. User
+  // verification must be set.
+  bytes credential_id = 2;
+  bytes client_data_json = 3;
+  bytes authenticator_data = 4;
+  bytes signature = 5;
+}
+message ConfirmSignInResponse {}
 
 message CreatePuppetRequest {
   string name = 1;

@@ -146,6 +146,14 @@ public protocol Sock_V1_IdentityServiceClientInterface: Sendable {
     @available(iOS 13, *)
     func `denyPairing`(request: Sock_V1_DenyPairingRequest, headers: Connect.Headers) async -> ResponseMessage<Sock_V1_DenyPairingResponse>
 
+    /// Human sessions only. Confirms the calling session with a passkey so it
+    /// counts as signed in now.
+    @available(iOS 13, *)
+    func `startConfirmSignIn`(request: Sock_V1_StartConfirmSignInRequest, headers: Connect.Headers) async -> ResponseMessage<Sock_V1_StartConfirmSignInResponse>
+
+    @available(iOS 13, *)
+    func `confirmSignIn`(request: Sock_V1_ConfirmSignInRequest, headers: Connect.Headers) async -> ResponseMessage<Sock_V1_ConfirmSignInResponse>
+
     @available(iOS 13, *)
     func `createPuppet`(request: Sock_V1_CreatePuppetRequest, headers: Connect.Headers) async -> ResponseMessage<Sock_V1_CreatePuppetResponse>
 
@@ -389,6 +397,16 @@ public final class Sock_V1_IdentityServiceClient: Sock_V1_IdentityServiceClientI
     }
 
     @available(iOS 13, *)
+    public func `startConfirmSignIn`(request: Sock_V1_StartConfirmSignInRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Sock_V1_StartConfirmSignInResponse> {
+        return await self.client.unary(path: "/sock.v1.IdentityService/StartConfirmSignIn", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
+    public func `confirmSignIn`(request: Sock_V1_ConfirmSignInRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Sock_V1_ConfirmSignInResponse> {
+        return await self.client.unary(path: "/sock.v1.IdentityService/ConfirmSignIn", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
     public func `createPuppet`(request: Sock_V1_CreatePuppetRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Sock_V1_CreatePuppetResponse> {
         return await self.client.unary(path: "/sock.v1.IdentityService/CreatePuppet", idempotencyLevel: .unknown, request: request, headers: headers)
     }
@@ -497,6 +515,8 @@ public final class Sock_V1_IdentityServiceClient: Sock_V1_IdentityServiceClientI
             public static let startApprovePairing = Connect.MethodSpec(name: "StartApprovePairing", service: "sock.v1.IdentityService", type: .unary)
             public static let approvePairing = Connect.MethodSpec(name: "ApprovePairing", service: "sock.v1.IdentityService", type: .unary)
             public static let denyPairing = Connect.MethodSpec(name: "DenyPairing", service: "sock.v1.IdentityService", type: .unary)
+            public static let startConfirmSignIn = Connect.MethodSpec(name: "StartConfirmSignIn", service: "sock.v1.IdentityService", type: .unary)
+            public static let confirmSignIn = Connect.MethodSpec(name: "ConfirmSignIn", service: "sock.v1.IdentityService", type: .unary)
             public static let createPuppet = Connect.MethodSpec(name: "CreatePuppet", service: "sock.v1.IdentityService", type: .unary)
             public static let listPuppets = Connect.MethodSpec(name: "ListPuppets", service: "sock.v1.IdentityService", type: .unary)
             public static let mintPuppetToken = Connect.MethodSpec(name: "MintPuppetToken", service: "sock.v1.IdentityService", type: .unary)

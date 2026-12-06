@@ -321,6 +321,7 @@ Revocation is not a field. Revoking or signing out deletes the device.
 - `IssueEnrollmentKey(human, label)` (factory): an `enrollmentKey` device, prefix `sock_ek_` ([headless agents](headless-agents.md)). In the same transaction, deletes the human's existing enrollment key, which cascades its live pairings. Emits nothing: an enrollment key is not an endpoint. It reaches only `StartPairing`; every other RPC answers `CALLER_NOT_ALLOWED` before any lookup
 - `Issue` of a puppet token by `MintPuppetToken` or `CreatePuppet` from a machine key records the key as the token's minter (`PuppetTokenMinter`)
 - `Verify(secret)`: constant-time compare against `tokenHash`
+- `BeginSignInConfirmation()` and `ConfirmSignIn(challenge, assertion)`, for a `session` device: see [sign-in confirmation](sign-in-confirmation.md). `RequireRecentSignIn` reads `signedInAt`, the later of `createdAt` and the confirmation's `confirmedAt`, where it read `createdAt`
 - `Revoke()`: of a machine key, also deletes, in the same transaction, every puppet token device whose minter is this key, then the key (its `PuppetCreator` rows go as before). Tokens a session minted for the same puppets, and connector devices, stay
 
 ### Invariants
@@ -336,6 +337,20 @@ Revocation is not a field. Revoking or signing out deletes the device.
 | With | Kind | Cardinality |
 |---|---|---|
 | `Account` | references | n to 1 |
+| `SignInConfirmation` | has-a (from a session `Device`) | 1 to 0..1 |
+| `SignInConfirmationChallenge` | has-a (from a session `Device`) | 1 to 0..1 |
+
+## SignInConfirmation
+
+Value object, owned by the `session` `Device` it describes, 0..1. `passkeyId` (UUID, the passkey that confirmed), `confirmedAt` (Timestamp). A later confirmation replaces it. Created only from a verified assertion by one of the session human's passkeys over a challenge bound to this session; it freshens only that session and goes with the passkey (cascade).
+
+| With | Kind | Cardinality |
+|---|---|---|
+| `Passkey` | references | n to 1 |
+
+## SignInConfirmationChallenge
+
+Value object, owned by the `session` `Device`, 0..1. `challenge` (32 random bytes), `expiresAt` (5 minutes after issue). A later challenge replaces it; it is checked at most once and spent whatever the outcome.
 
 ## PuppetTokenMinter
 

@@ -142,6 +142,12 @@ const (
 	// IdentityServiceDenyPairingProcedure is the fully-qualified name of the IdentityService's
 	// DenyPairing RPC.
 	IdentityServiceDenyPairingProcedure = "/sock.v1.IdentityService/DenyPairing"
+	// IdentityServiceStartConfirmSignInProcedure is the fully-qualified name of the IdentityService's
+	// StartConfirmSignIn RPC.
+	IdentityServiceStartConfirmSignInProcedure = "/sock.v1.IdentityService/StartConfirmSignIn"
+	// IdentityServiceConfirmSignInProcedure is the fully-qualified name of the IdentityService's
+	// ConfirmSignIn RPC.
+	IdentityServiceConfirmSignInProcedure = "/sock.v1.IdentityService/ConfirmSignIn"
 	// IdentityServiceCreatePuppetProcedure is the fully-qualified name of the IdentityService's
 	// CreatePuppet RPC.
 	IdentityServiceCreatePuppetProcedure = "/sock.v1.IdentityService/CreatePuppet"
@@ -247,6 +253,10 @@ type IdentityServiceClient interface {
 	StartApprovePairing(context.Context, *connect.Request[v1.StartApprovePairingRequest]) (*connect.Response[v1.StartApprovePairingResponse], error)
 	ApprovePairing(context.Context, *connect.Request[v1.ApprovePairingRequest]) (*connect.Response[v1.ApprovePairingResponse], error)
 	DenyPairing(context.Context, *connect.Request[v1.DenyPairingRequest]) (*connect.Response[v1.DenyPairingResponse], error)
+	// Human sessions only. Confirms the calling session with a passkey so it
+	// counts as signed in now.
+	StartConfirmSignIn(context.Context, *connect.Request[v1.StartConfirmSignInRequest]) (*connect.Response[v1.StartConfirmSignInResponse], error)
+	ConfirmSignIn(context.Context, *connect.Request[v1.ConfirmSignInRequest]) (*connect.Response[v1.ConfirmSignInResponse], error)
 	CreatePuppet(context.Context, *connect.Request[v1.CreatePuppetRequest]) (*connect.Response[v1.CreatePuppetResponse], error)
 	ListPuppets(context.Context, *connect.Request[v1.ListPuppetsRequest]) (*connect.Response[v1.ListPuppetsResponse], error)
 	MintPuppetToken(context.Context, *connect.Request[v1.MintPuppetTokenRequest]) (*connect.Response[v1.MintPuppetTokenResponse], error)
@@ -502,6 +512,18 @@ func NewIdentityServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(identityServiceMethods.ByName("DenyPairing")),
 			connect.WithClientOptions(opts...),
 		),
+		startConfirmSignIn: connect.NewClient[v1.StartConfirmSignInRequest, v1.StartConfirmSignInResponse](
+			httpClient,
+			baseURL+IdentityServiceStartConfirmSignInProcedure,
+			connect.WithSchema(identityServiceMethods.ByName("StartConfirmSignIn")),
+			connect.WithClientOptions(opts...),
+		),
+		confirmSignIn: connect.NewClient[v1.ConfirmSignInRequest, v1.ConfirmSignInResponse](
+			httpClient,
+			baseURL+IdentityServiceConfirmSignInProcedure,
+			connect.WithSchema(identityServiceMethods.ByName("ConfirmSignIn")),
+			connect.WithClientOptions(opts...),
+		),
 		createPuppet: connect.NewClient[v1.CreatePuppetRequest, v1.CreatePuppetResponse](
 			httpClient,
 			baseURL+IdentityServiceCreatePuppetProcedure,
@@ -628,6 +650,8 @@ type identityServiceClient struct {
 	startApprovePairing       *connect.Client[v1.StartApprovePairingRequest, v1.StartApprovePairingResponse]
 	approvePairing            *connect.Client[v1.ApprovePairingRequest, v1.ApprovePairingResponse]
 	denyPairing               *connect.Client[v1.DenyPairingRequest, v1.DenyPairingResponse]
+	startConfirmSignIn        *connect.Client[v1.StartConfirmSignInRequest, v1.StartConfirmSignInResponse]
+	confirmSignIn             *connect.Client[v1.ConfirmSignInRequest, v1.ConfirmSignInResponse]
 	createPuppet              *connect.Client[v1.CreatePuppetRequest, v1.CreatePuppetResponse]
 	listPuppets               *connect.Client[v1.ListPuppetsRequest, v1.ListPuppetsResponse]
 	mintPuppetToken           *connect.Client[v1.MintPuppetTokenRequest, v1.MintPuppetTokenResponse]
@@ -829,6 +853,16 @@ func (c *identityServiceClient) DenyPairing(ctx context.Context, req *connect.Re
 	return c.denyPairing.CallUnary(ctx, req)
 }
 
+// StartConfirmSignIn calls sock.v1.IdentityService.StartConfirmSignIn.
+func (c *identityServiceClient) StartConfirmSignIn(ctx context.Context, req *connect.Request[v1.StartConfirmSignInRequest]) (*connect.Response[v1.StartConfirmSignInResponse], error) {
+	return c.startConfirmSignIn.CallUnary(ctx, req)
+}
+
+// ConfirmSignIn calls sock.v1.IdentityService.ConfirmSignIn.
+func (c *identityServiceClient) ConfirmSignIn(ctx context.Context, req *connect.Request[v1.ConfirmSignInRequest]) (*connect.Response[v1.ConfirmSignInResponse], error) {
+	return c.confirmSignIn.CallUnary(ctx, req)
+}
+
 // CreatePuppet calls sock.v1.IdentityService.CreatePuppet.
 func (c *identityServiceClient) CreatePuppet(ctx context.Context, req *connect.Request[v1.CreatePuppetRequest]) (*connect.Response[v1.CreatePuppetResponse], error) {
 	return c.createPuppet.CallUnary(ctx, req)
@@ -960,6 +994,10 @@ type IdentityServiceHandler interface {
 	StartApprovePairing(context.Context, *connect.Request[v1.StartApprovePairingRequest]) (*connect.Response[v1.StartApprovePairingResponse], error)
 	ApprovePairing(context.Context, *connect.Request[v1.ApprovePairingRequest]) (*connect.Response[v1.ApprovePairingResponse], error)
 	DenyPairing(context.Context, *connect.Request[v1.DenyPairingRequest]) (*connect.Response[v1.DenyPairingResponse], error)
+	// Human sessions only. Confirms the calling session with a passkey so it
+	// counts as signed in now.
+	StartConfirmSignIn(context.Context, *connect.Request[v1.StartConfirmSignInRequest]) (*connect.Response[v1.StartConfirmSignInResponse], error)
+	ConfirmSignIn(context.Context, *connect.Request[v1.ConfirmSignInRequest]) (*connect.Response[v1.ConfirmSignInResponse], error)
 	CreatePuppet(context.Context, *connect.Request[v1.CreatePuppetRequest]) (*connect.Response[v1.CreatePuppetResponse], error)
 	ListPuppets(context.Context, *connect.Request[v1.ListPuppetsRequest]) (*connect.Response[v1.ListPuppetsResponse], error)
 	MintPuppetToken(context.Context, *connect.Request[v1.MintPuppetTokenRequest]) (*connect.Response[v1.MintPuppetTokenResponse], error)
@@ -1211,6 +1249,18 @@ func NewIdentityServiceHandler(svc IdentityServiceHandler, opts ...connect.Handl
 		connect.WithSchema(identityServiceMethods.ByName("DenyPairing")),
 		connect.WithHandlerOptions(opts...),
 	)
+	identityServiceStartConfirmSignInHandler := connect.NewUnaryHandler(
+		IdentityServiceStartConfirmSignInProcedure,
+		svc.StartConfirmSignIn,
+		connect.WithSchema(identityServiceMethods.ByName("StartConfirmSignIn")),
+		connect.WithHandlerOptions(opts...),
+	)
+	identityServiceConfirmSignInHandler := connect.NewUnaryHandler(
+		IdentityServiceConfirmSignInProcedure,
+		svc.ConfirmSignIn,
+		connect.WithSchema(identityServiceMethods.ByName("ConfirmSignIn")),
+		connect.WithHandlerOptions(opts...),
+	)
 	identityServiceCreatePuppetHandler := connect.NewUnaryHandler(
 		IdentityServiceCreatePuppetProcedure,
 		svc.CreatePuppet,
@@ -1371,6 +1421,10 @@ func NewIdentityServiceHandler(svc IdentityServiceHandler, opts ...connect.Handl
 			identityServiceApprovePairingHandler.ServeHTTP(w, r)
 		case IdentityServiceDenyPairingProcedure:
 			identityServiceDenyPairingHandler.ServeHTTP(w, r)
+		case IdentityServiceStartConfirmSignInProcedure:
+			identityServiceStartConfirmSignInHandler.ServeHTTP(w, r)
+		case IdentityServiceConfirmSignInProcedure:
+			identityServiceConfirmSignInHandler.ServeHTTP(w, r)
 		case IdentityServiceCreatePuppetProcedure:
 			identityServiceCreatePuppetHandler.ServeHTTP(w, r)
 		case IdentityServiceListPuppetsProcedure:
@@ -1554,6 +1608,14 @@ func (UnimplementedIdentityServiceHandler) ApprovePairing(context.Context, *conn
 
 func (UnimplementedIdentityServiceHandler) DenyPairing(context.Context, *connect.Request[v1.DenyPairingRequest]) (*connect.Response[v1.DenyPairingResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sock.v1.IdentityService.DenyPairing is not implemented"))
+}
+
+func (UnimplementedIdentityServiceHandler) StartConfirmSignIn(context.Context, *connect.Request[v1.StartConfirmSignInRequest]) (*connect.Response[v1.StartConfirmSignInResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sock.v1.IdentityService.StartConfirmSignIn is not implemented"))
+}
+
+func (UnimplementedIdentityServiceHandler) ConfirmSignIn(context.Context, *connect.Request[v1.ConfirmSignInRequest]) (*connect.Response[v1.ConfirmSignInResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("sock.v1.IdentityService.ConfirmSignIn is not implemented"))
 }
 
 func (UnimplementedIdentityServiceHandler) CreatePuppet(context.Context, *connect.Request[v1.CreatePuppetRequest]) (*connect.Response[v1.CreatePuppetResponse], error) {

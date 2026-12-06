@@ -42,7 +42,7 @@ Unchanged. Human device reaches the two new RPCs; a puppet token and a machine k
 | RPC | Caller | Authn | Authz | Request | Response | Errors | Idempotency | Domain behavior |
 |---|---|---|---|---|---|---|---|---|
 | `ListSignInIdentities` | Human device | `sock_st_` session | Self. Terms-exempt (a read). 1 a minute per account, burst 5, in each replica's memory | empty | `apple` (bool), `email` (`EmailSignIn { address }`, unset when none; `address` empty when WorkOS could not be read) | `CALLER_NOT_ALLOWED`, `RATE_LIMITED` | Read | `Account.SignInIdentities()` |
-| `RemoveEmailSignIn` | Human device | `sock_st_` session issued in the last 10 minutes (the device's `created_at`) | Self. Terms-exempt (a safety path): the human has an email identity and an Apple identity | empty | empty | `RECENT_SIGN_IN_REQUIRED` (checked first), `NOT_FOUND`, `LAST_SIGN_IN_IDENTITY`, `CALLER_NOT_ALLOWED` | Idempotent in effect: a retry after success is `NOT_FOUND` | `Account.RemoveEmailIdentity()` |
+| `RemoveEmailSignIn` | Human device | `sock_st_` session signed in in the last 10 minutes (issued, or confirmed with `ConfirmSignIn`, [sign-in confirmation](sign-in-confirmation.md)) (the device's `created_at`) | Self. Terms-exempt (a safety path): the human has an email identity and an Apple identity | empty | empty | `RECENT_SIGN_IN_REQUIRED` (checked first), `NOT_FOUND`, `LAST_SIGN_IN_IDENTITY`, `CALLER_NOT_ALLOWED` | Idempotent in effect: a retry after success is `NOT_FOUND` | `Account.RemoveEmailIdentity()` |
 
 `errors.proto` gains `ERROR_REASON_LAST_SIGN_IN_IDENTITY` and `ERROR_REASON_RECENT_SIGN_IN_REQUIRED` (both `failed_precondition`). The app answers `RECENT_SIGN_IN_REQUIRED` by signing in again (Apple or email) and retrying with the new session.
 
