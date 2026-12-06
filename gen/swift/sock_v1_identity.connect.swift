@@ -121,7 +121,8 @@ public protocol Sock_V1_IdentityServiceClientInterface: Sendable {
 
     /// Headless agents: a box with an enrollment key asks the human's phone to
     /// pair it and collects its own machine key (docs/specs/headless-agents.md).
-    /// MintEnrollmentKey needs a session issued in the last 10 minutes.
+    /// MintEnrollmentKey needs a session signed in in the last 10 minutes (issued,
+    /// or confirmed with ConfirmSignIn).
     @available(iOS 13, *)
     func `mintEnrollmentKey`(request: Sock_V1_MintEnrollmentKeyRequest, headers: Connect.Headers) async -> ResponseMessage<Sock_V1_MintEnrollmentKeyResponse>
 

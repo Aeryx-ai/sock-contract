@@ -1017,7 +1017,7 @@ public nonisolated struct Sock_V1_StartPasskeyRegistrationResponse: Sendable {
   /// 32 bytes, single use, 5 minutes.
   public var challenge: Data = Data()
 
-  /// joinsock.com.
+  /// The relying party id.
   public var rpID: String = String()
 
   /// The WebAuthn user handle: the account id's 16 bytes.
@@ -1242,7 +1242,7 @@ public nonisolated struct Sock_V1_StartPasskeySignInResponse: Sendable {
   /// 32 bytes, single use, 5 minutes.
   public var challenge: Data = Data()
 
-  /// joinsock.com.
+  /// The relying party id.
   public var rpID: String = String()
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
@@ -2193,7 +2193,7 @@ public nonisolated struct Sock_V1_StartApprovePairingResponse: Sendable {
   /// 32 bytes, single use, 5 minutes and never past the pairing's expiry.
   public var challenge: Data = Data()
 
-  /// joinsock.com.
+  /// The relying party id.
   public var rpID: String = String()
 
   /// The caller's registered credential ids.
@@ -2279,7 +2279,7 @@ public nonisolated struct Sock_V1_StartConfirmSignInResponse: Sendable {
   /// 32 bytes, single use, 5 minutes, bound to the calling session.
   public var challenge: Data = Data()
 
-  /// joinsock.com.
+  /// The relying party id.
   public var rpID: String = String()
 
   /// The caller's registered credential ids.

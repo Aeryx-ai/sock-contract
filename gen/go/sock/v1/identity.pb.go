@@ -2183,7 +2183,7 @@ type StartPasskeyRegistrationResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// 32 bytes, single use, 5 minutes.
 	Challenge []byte `protobuf:"bytes,1,opt,name=challenge,proto3" json:"challenge,omitempty"`
-	// joinsock.com.
+	// The relying party id.
 	RpId string `protobuf:"bytes,2,opt,name=rp_id,json=rpId,proto3" json:"rp_id,omitempty"`
 	// The WebAuthn user handle: the account id's 16 bytes.
 	UserHandle []byte `protobuf:"bytes,3,opt,name=user_handle,json=userHandle,proto3" json:"user_handle,omitempty"`
@@ -2865,7 +2865,7 @@ type StartPasskeySignInResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// 32 bytes, single use, 5 minutes.
 	Challenge []byte `protobuf:"bytes,1,opt,name=challenge,proto3" json:"challenge,omitempty"`
-	// joinsock.com.
+	// The relying party id.
 	RpId          string `protobuf:"bytes,2,opt,name=rp_id,json=rpId,proto3" json:"rp_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -5350,7 +5350,7 @@ type StartApprovePairingResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// 32 bytes, single use, 5 minutes and never past the pairing's expiry.
 	Challenge []byte `protobuf:"bytes,1,opt,name=challenge,proto3" json:"challenge,omitempty"`
-	// joinsock.com.
+	// The relying party id.
 	RpId string `protobuf:"bytes,2,opt,name=rp_id,json=rpId,proto3" json:"rp_id,omitempty"`
 	// The caller's registered credential ids.
 	AllowCredentialIds [][]byte `protobuf:"bytes,3,rep,name=allow_credential_ids,json=allowCredentialIds,proto3" json:"allow_credential_ids,omitempty"`
@@ -5652,7 +5652,7 @@ type StartConfirmSignInResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// 32 bytes, single use, 5 minutes, bound to the calling session.
 	Challenge []byte `protobuf:"bytes,1,opt,name=challenge,proto3" json:"challenge,omitempty"`
-	// joinsock.com.
+	// The relying party id.
 	RpId string `protobuf:"bytes,2,opt,name=rp_id,json=rpId,proto3" json:"rp_id,omitempty"`
 	// The caller's registered credential ids.
 	AllowCredentialIds [][]byte `protobuf:"bytes,3,rep,name=allow_credential_ids,json=allowCredentialIds,proto3" json:"allow_credential_ids,omitempty"`

@@ -242,7 +242,8 @@ type IdentityServiceClient interface {
 	MintMachineKey(context.Context, *connect.Request[v1.MintMachineKeyRequest]) (*connect.Response[v1.MintMachineKeyResponse], error)
 	// Headless agents: a box with an enrollment key asks the human's phone to
 	// pair it and collects its own machine key (docs/specs/headless-agents.md).
-	// MintEnrollmentKey needs a session issued in the last 10 minutes.
+	// MintEnrollmentKey needs a session signed in in the last 10 minutes (issued,
+	// or confirmed with ConfirmSignIn).
 	MintEnrollmentKey(context.Context, *connect.Request[v1.MintEnrollmentKeyRequest]) (*connect.Response[v1.MintEnrollmentKeyResponse], error)
 	// Enrollment key only.
 	StartPairing(context.Context, *connect.Request[v1.StartPairingRequest]) (*connect.Response[v1.StartPairingResponse], error)
@@ -983,7 +984,8 @@ type IdentityServiceHandler interface {
 	MintMachineKey(context.Context, *connect.Request[v1.MintMachineKeyRequest]) (*connect.Response[v1.MintMachineKeyResponse], error)
 	// Headless agents: a box with an enrollment key asks the human's phone to
 	// pair it and collects its own machine key (docs/specs/headless-agents.md).
-	// MintEnrollmentKey needs a session issued in the last 10 minutes.
+	// MintEnrollmentKey needs a session signed in in the last 10 minutes (issued,
+	// or confirmed with ConfirmSignIn).
 	MintEnrollmentKey(context.Context, *connect.Request[v1.MintEnrollmentKeyRequest]) (*connect.Response[v1.MintEnrollmentKeyResponse], error)
 	// Enrollment key only.
 	StartPairing(context.Context, *connect.Request[v1.StartPairingRequest]) (*connect.Response[v1.StartPairingResponse], error)

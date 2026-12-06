@@ -194,9 +194,10 @@ public nonisolated enum Sock_V1_ErrorReason: SwiftProtobuf.Enum, Swift.CaseItera
   /// so removing it would leave no way in (RemoveEmailSignIn).
   case lastSignInIdentity // = 71
 
-  /// failed_precondition: the call needs a session issued in the last 10
-  /// minutes (RemoveEmailSignIn, StartPasskeyRegistration). Sign in again,
-  /// then retry.
+  /// failed_precondition: the call needs a session signed in in the last
+  /// 10 minutes, issued or confirmed with ConfirmSignIn (MintEnrollmentKey,
+  /// MintMachineKey, RemoveEmailSignIn, StartPasskeyRegistration). Confirm the
+  /// session or sign in again, then retry.
   case recentSignInRequired // = 72
 
   /// already_exists: the caller already has a custom section with this name,

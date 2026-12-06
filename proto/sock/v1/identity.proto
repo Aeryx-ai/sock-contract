@@ -62,7 +62,8 @@ service IdentityService {
 
   // Headless agents: a box with an enrollment key asks the human's phone to
   // pair it and collects its own machine key (docs/specs/headless-agents.md).
-  // MintEnrollmentKey needs a session issued in the last 10 minutes.
+  // MintEnrollmentKey needs a session signed in in the last 10 minutes (issued,
+  // or confirmed with ConfirmSignIn).
   rpc MintEnrollmentKey(MintEnrollmentKeyRequest) returns (MintEnrollmentKeyResponse) {}
   // Enrollment key only.
   rpc StartPairing(StartPairingRequest) returns (StartPairingResponse) {}
@@ -351,7 +352,7 @@ message StartPasskeyRegistrationRequest {}
 message StartPasskeyRegistrationResponse {
   // 32 bytes, single use, 5 minutes.
   bytes challenge = 1;
-  // joinsock.com.
+  // The relying party id.
   string rp_id = 2;
   // The WebAuthn user handle: the account id's 16 bytes.
   bytes user_handle = 3;
@@ -424,7 +425,7 @@ message StartPasskeySignInRequest {}
 message StartPasskeySignInResponse {
   // 32 bytes, single use, 5 minutes.
   bytes challenge = 1;
-  // joinsock.com.
+  // The relying party id.
   string rp_id = 2;
 }
 
@@ -758,7 +759,7 @@ message StartApprovePairingRequest {
 message StartApprovePairingResponse {
   // 32 bytes, single use, 5 minutes and never past the pairing's expiry.
   bytes challenge = 1;
-  // joinsock.com.
+  // The relying party id.
   string rp_id = 2;
   // The caller's registered credential ids.
   repeated bytes allow_credential_ids = 3;
@@ -786,7 +787,7 @@ message StartConfirmSignInRequest {}
 message StartConfirmSignInResponse {
   // 32 bytes, single use, 5 minutes, bound to the calling session.
   bytes challenge = 1;
-  // joinsock.com.
+  // The relying party id.
   string rp_id = 2;
   // The caller's registered credential ids.
   repeated bytes allow_credential_ids = 3;

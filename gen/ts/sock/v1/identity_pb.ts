@@ -864,7 +864,7 @@ export type StartPasskeyRegistrationResponse = Message<"sock.v1.StartPasskeyRegi
   challenge: Uint8Array;
 
   /**
-   * joinsock.com.
+   * The relying party id.
    *
    * @generated from field: string rp_id = 2;
    */
@@ -1170,7 +1170,7 @@ export type StartPasskeySignInResponse = Message<"sock.v1.StartPasskeySignInResp
   challenge: Uint8Array;
 
   /**
-   * joinsock.com.
+   * The relying party id.
    *
    * @generated from field: string rp_id = 2;
    */
@@ -2308,7 +2308,7 @@ export type StartApprovePairingResponse = Message<"sock.v1.StartApprovePairingRe
   challenge: Uint8Array;
 
   /**
-   * joinsock.com.
+   * The relying party id.
    *
    * @generated from field: string rp_id = 2;
    */
@@ -2444,7 +2444,7 @@ export type StartConfirmSignInResponse = Message<"sock.v1.StartConfirmSignInResp
   challenge: Uint8Array;
 
   /**
-   * joinsock.com.
+   * The relying party id.
    *
    * @generated from field: string rp_id = 2;
    */
@@ -3453,7 +3453,8 @@ export const IdentityService: GenService<{
   /**
    * Headless agents: a box with an enrollment key asks the human's phone to
    * pair it and collects its own machine key (docs/specs/headless-agents.md).
-   * MintEnrollmentKey needs a session issued in the last 10 minutes.
+   * MintEnrollmentKey needs a session signed in in the last 10 minutes (issued,
+   * or confirmed with ConfirmSignIn).
    *
    * @generated from rpc sock.v1.IdentityService.MintEnrollmentKey
    */
