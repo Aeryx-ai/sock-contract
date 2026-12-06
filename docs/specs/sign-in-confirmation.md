@@ -126,8 +126,8 @@ Every app, on `RECENT_SIGN_IN_REQUIRED` from any of the four calls: `StartConfir
 | Threat | Mitigation |
 |---|---|
 | A stolen session confirming itself | Needs a user-verified assertion from one of the human's own passkeys |
-| A confirmation on one device freshening a stolen session elsewhere | Both the challenge and the confirmation are keyed by the calling session |
-| Replaying an assertion | The challenge is single use, bound to the session, and replaced by the next `StartConfirmSignIn`; the counter must advance |
+| A confirmation on one device freshening a stolen session elsewhere | Both the challenge and the confirmation are keyed by the calling session. A copied token of the same session is the same session: it is freshened too, and can replace the challenge to make a confirm fail. Revoking the session ends both |
+| Replaying an assertion | The challenge is single use, bound to the session, and replaced by the next `StartConfirmSignIn`; the counter must advance where the authenticator keeps one (synced passkeys report 0) |
 | A confirmation outliving its passkey | It cascades with the passkey |
 
 ## Cross-check
